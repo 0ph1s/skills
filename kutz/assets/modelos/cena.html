@@ -1,0 +1,116 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #07012e; }
+    #__ID__-bg, #__ID__-lz, #__ID__-fg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #__ID__-bg { z-index: 1; }
+    /* camada de luz: o screen fica na tag inteira. Dentro de #__ID__-fg o z-index isola, o screen não vê o fundo e a luz fica bege */
+    #__ID__-lz { z-index: 3; mix-blend-mode: screen; }
+    #__ID__-fg { z-index: 4; }
+    /* mancha atrás do texto: use o tom escuro do próprio fundo, não preto */
+    #__ID__-halo {
+      position: absolute; z-index: 2; left: 300px; top: 130px; width: 1320px; height: 380px; opacity: 0;
+      background: radial-gradient(closest-side, rgba(10, 1, 50, .92) 0%, rgba(10, 1, 50, .72) 45%, rgba(10, 1, 50, 0) 100%);
+    }
+    /* para mover o texto, mude left e width juntos: width maior que o resto da tela dispara container_overflow */
+    #__ID__-txt {
+      position: absolute; z-index: 2; left: 0; width: 1920px; top: 240px; text-align: center;
+      font-family: Montserrat; font-weight: 700; font-size: 128px; line-height: 160px; color: #fff; letter-spacing: -0.01em;
+    }
+    #__ID__-txt span { display: inline-block; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="__ID__" data-width="1920" data-height="1080">
+    <!-- de trás para a frente: mundo, texto, atores e moldura. O ator passa NA FRENTE do texto. -->
+    <svg id="__ID__-bg" viewBox="0 0 1920 1080" data-layout-ignore><defs></defs></svg>
+    <div id="__ID__-halo" data-layout-ignore></div>
+    <div id="__ID__-txt" class="clip" data-start="0" data-duration="__DUR__" data-track-index="2"><span id="__ID__-w1">__W1__</span> <span id="__ID__-w2">__W2__</span></div>
+    <svg id="__ID__-lz" viewBox="0 0 1920 1080" data-layout-ignore><defs></defs></svg>
+    <svg id="__ID__-fg" viewBox="0 0 1920 1080" data-layout-ignore><defs></defs></svg>
+  </div>
+  <script>
+    (function () {
+      const { el, lin, rad, lane, bush, ticks, blade, glow, stars, leaf, part, eye, limb, rng } = Art;
+      const bg = document.getElementById("__ID__-bg");
+      const lz = document.getElementById("__ID__-lz");
+      const fg = document.getElementById("__ID__-fg");
+      const DUR = __DUR__;
+      const ID = "__ID__"; /* prefixo de gradientes e recortes: precisa ser único no filme inteiro */
+
+      /* 1. FUNDO: gradiente saturado, nunca preto. Troque o mundo de cor em references/estilo.md */
+      el("rect", { width: 1920, height: 1080, fill: lin(bg, ID + "a", 0, 0, 0, 800, [[0, "#06012c"], [0.42, "#23086a"], [0.74, "#6a1aa8"], [1, "#d13fc4"]]) }, bg);
+      const farL = el("g", {}, bg);
+      const midL = el("g", {}, bg);
+      const nearL = el("g", {}, bg);
+      stars(farL, 90, [0, 0, 1920, 560], ["#7a5be0", "#39d6ff", "#c9a8ff", "#2be0c0"], 3);
+      bush(farL, -60, 1980, 610, 96, "#2a0f85", 5);
+      [[170, 640, 660, 90, 46], [1740, 640, 720, -100, 58]].forEach((b) => blade(farL, b[0], b[1], b[2], b[3], b[4], "#3a15a5", "#7a55e8", "#5a2fd0"));
+
+      /* 2. MEIO: degraus de tom, cada um mais quente perto da luz */
+      bush(midL, -60, 660, 720, 66, "#57129e", 9);
+      bush(midL, 1260, 1980, 720, 66, "#57129e", 13);
+      bush(midL, -60, 500, 748, 54, "#8a1aa8", 15);
+      bush(midL, 1420, 1980, 748, 54, "#8a1aa8", 17);
+
+      /* 3. CHÃO: borda iluminada por uma cópia deslocada, marquinhas por cima */
+      const hill = "M -40 790 C 300 752, 640 744, 960 738 C 1280 744, 1620 760, 1960 790 L 1960 1120 L -40 1120 Z";
+      el("path", { d: hill, fill: rad(bg, ID + "r", 960, 734, 720, [[0, "#ffe07a"], [0.2, "#ff7ac8"], [0.55, "#6a24c8"], [1, "#3f1596"]]), transform: "translate(0,-7)" }, nearL);
+      el("path", { d: hill, fill: lin(bg, ID + "g", 0, 730, 0, 1080, [[0, "#3a0d86"], [0.5, "#1f0763"], [1, "#0b0238"]]) }, nearL);
+      ticks(nearL, 90, [20, 830, 1900, 1060], { color: "#6a24c8", len: 13, width: 5, angle: -8, opacity: 0.75 }, 21);
+
+      /* 4. ATOR: troque pelo personagem do filme. Aqui, uma criaturinha feita só com part/eye/limb. */
+      const ator = el("g", {}, fg);
+      /* luz na camada lz; anel de fora esfria para magenta, senão âmbar translúcido vira areia sobre fundo escuro */
+      const luz = glow(lz, lz, ID + "gl", 1320, 640, 54, { bloom: "#ff7a12", rings: [[3, "#d0157a", 0.55], [2.2, "#ff4a12", 0.65], [1.5, "#ffa000", 0.85]], core: 0.5 });
+      el("ellipse", { cx: 960, cy: 880, rx: 190, ry: 26, fill: "#0a0238" }, ator);
+      const pernaT = limb(ator, { color: "#a81b28", hi: "#ff8a2a", w1: 26, w2: 18 });
+      const corpoG = el("g", {}, ator);
+      const corpoD = "M -120 10 C -130 -110, -60 -170, 10 -168 C 90 -170, 140 -100, 128 10 C 120 90, 60 110, 0 110 C -70 110, -114 80, -120 10 Z";
+      const corpo = part(corpoG, fg, ID + "cp", corpoD, { fill: lin(fg, ID + "cg", 0, -170, 0, 110, [[0, "#ffd21f"], [0.42, "#ff7a12"], [1, "#c2150f"]]), rim: "#fff3ad" });
+      el("path", { d: "M -140 30 C -60 110, 70 110, 150 20 L 150 140 L -140 140 Z", fill: "#8e0d22", opacity: 0.8 }, corpo.detalhe);
+      el("rect", { x: -40, y: -152, width: 90, height: 16, rx: 8, fill: "#fff0a0", opacity: 0.85 }, corpo.detalhe);
+      ticks(corpo.detalhe, 22, [-90, 10, 100, 90], { color: "#6b0a2c", len: 7, width: 3, opacity: 0.55, angle: 80 }, 11);
+      const olhoA = eye(corpoG, fg, ID + "oa", -32, -62, 34, { ring: "#ffd83b", socket: "#1a0547", lid: "#ff7a12", brow: "#3a0528" });
+      const olhoB = eye(corpoG, fg, ID + "ob", 54, -66, 26, { ring: "#ffd83b", socket: "#1a0547", lid: "#ff7a12", brow: "#3a0528" });
+      const pernaF = limb(ator, { color: "#b3161f", hi: "#ff8a2a", w1: 28, w2: 20 });
+
+      /* 5. MOLDURA: folhas quase pretas e desfocadas, é o que dá profundidade */
+      const fore = el("g", { style: "filter:blur(5px)" }, fg);
+      bush(fore, -200, 420, 1080, 130, "#0a0240", 51);
+      bush(fore, 1560, 2120, 1060, 150, "#050128", 53);
+      leaf(fore, 30, 1080, 520, 110, -62, "#110356", "#2a0e9a");
+      leaf(fore, 1920, 1000, 560, 130, -128, "#070132", "#1a0a78");
+
+      /* 6. PISTAS: toda pose é função pura de t. [tempo, valor, ease da chegada] */
+      const y = lane([[0, 700], [0.22, 748, "power2.in"], [0.46, 660, "back.out(2.5)"], [DUR, 668, "power1.out"]]);
+      const bravo = lane([[0, 0], [0.5, 26, "back.out(3)"]]);
+      const zoom = lane([[0, 1], [DUR, 1.06, "power1.inOut"]]);
+
+      function render(t) {
+        const c = zoom(t);
+        const place = (g, k, cy) => g.setAttribute("transform", `translate(960 ${cy}) scale(${(1 + (c - 1) * k).toFixed(4)}) translate(-960 ${-cy})`);
+        place(farL, 0.25, 620);
+        place(midL, 0.55, 700);
+        place(nearL, 1, 800);
+        place(ator, 1, 800);
+        place(fore, 1.9, 900);
+        luz.g.setAttribute("transform", `translate(1320 ${(640 + 24 * Math.sin(t * 4)).toFixed(1)}) scale(${(1 + 0.05 * Math.sin(t * 13)).toFixed(3)})`);
+
+        const yy = y(t);
+        corpoG.setAttribute("transform", `translate(960 ${yy.toFixed(1)})`);
+        pernaT.set([1030, yy + 86], [1060, 872], 90, 90, -1);
+        pernaF.set([890, yy + 90], [860, 878], 90, 90, 1);
+        olhoA.set(0.8, -0.1, 0.16, bravo(t));
+        olhoB.set(0.8, -0.1, 0.16, bravo(t));
+      }
+
+      /* 7. RELÓGIO: uma tween linear chama render(t). Texto continua em tweens normais. */
+      const clock = { t: 0 };
+      const tl = gsap.timeline({ paused: true });
+      tl.to("#__ID__-halo", { opacity: 1, duration: 0.1, ease: "power2.out" }, 0.08);
+      tl.fromTo("#__ID__-w1", { opacity: 0, scale: 1.25, filter: "blur(8px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.13, ease: "power4.out" }, 0.1);
+      tl.fromTo("#__ID__-w2", { opacity: 0, scale: 1.08, filter: "blur(8px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.15, ease: "power4.out" }, 0.17);
+      tl.to(clock, { t: DUR, duration: DUR, ease: "none", onUpdate: () => render(clock.t) }, 0);
+      render(0);
+      window.__timelines["__ID__"] = tl;
+    })();
+  </script>
+</template>

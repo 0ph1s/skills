@@ -1,0 +1,190 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #b8278c; }
+    #s2-bg, #s2-fg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #s2-bg { z-index: 1; }
+    #s2-fg { z-index: 3; }
+    #s2-halo {
+      position: absolute; z-index: 2; left: 130px; top: 30px; width: 1660px; height: 440px; opacity: 0;
+      background: radial-gradient(closest-side, rgba(58, 4, 88, .94) 0%, rgba(58, 4, 88, .76) 48%, rgba(58, 4, 88, 0) 100%);
+    }
+    #s2-txt {
+      position: absolute; z-index: 2; left: 0; width: 1920px; top: 170px; text-align: center;
+      font-family: Montserrat; font-weight: 700; font-size: 138px; line-height: 160px; color: #fff; letter-spacing: -0.01em;
+    }
+    #s2-txt span { display: inline-block; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="s2" data-width="1920" data-height="1080">
+    <svg id="s2-bg" viewBox="0 0 1920 1080" data-layout-ignore></svg>
+    <div id="s2-halo" data-layout-ignore></div>
+    <div id="s2-txt" class="clip" data-start="0" data-duration="0.8" data-track-index="2"><span id="s2-w1">2</span> <span id="s2-w2">FORMIGAS</span></div>
+    <svg id="s2-fg" viewBox="0 0 1920 1080" data-layout-ignore></svg>
+  </div>
+  <script>
+    (function () {
+      const { el, lin, rad, lane, ticks, pill, makeAnt, flatten, rng, star4, bush, leaf } = Art;
+      const bg = document.getElementById("s2-bg");
+      const fg = document.getElementById("s2-fg");
+
+      el("rect", { width: 1920, height: 1080, fill: lin(bg, "s2a", 0, 0, 1920, 1080, [[0, "#a51c86"], [0.5, "#c62f97"], [1, "#a01a7e"]]) }, bg);
+      const world = el("g", {}, bg);
+      /* superfície: pétala em placas diagonais, com riscos miúdos */
+      const R = rng(9);
+      const tones = ["#c9399f", "#b5258c", "#bd2c94", "#d044a8", "#ad2088"];
+      for (let row = -2; row < 9; row++) {
+        for (let col = -2; col < 7; col++) {
+          const w = 430;
+          const h = 150;
+          const x = col * w + (row % 2) * 180 + row * 70 - 140;
+          const y = row * h;
+          el("path", { d: `M ${x} ${y + 40} L ${x + w - 30} ${y - 40} L ${x + w - 110} ${y + h - 54} L ${x - 80} ${y + h + 26} Z`, fill: tones[Math.floor(R() * tones.length)] }, world);
+        }
+      }
+      ticks(world, 120, [-100, -60, 2020, 1140], { color: "#e266bd", len: 15, width: 7, angle: -60, opacity: 0.8 }, 12);
+      ticks(world, 60, [-100, -60, 2020, 1140], { color: "#8d1474", len: 11, width: 6, angle: 40, opacity: 0.75 }, 13);
+      /* vinheta em roxo saturado, nunca preto */
+      el("rect", { width: 1920, height: 1080, fill: rad(bg, "s2v", 960, 500, 1200, [[0, "#3a0458", 0], [0.55, "#3a0458", 0.05], [1, "#2a0350", 0.9]]) }, bg);
+      /* brilho rosado no canto, como luz vindo de fora do quadro */
+      el("rect", { width: 1920, height: 1080, fill: rad(bg, "s2l", 1920, 0, 900, [[0, "#ffb3e8", 0.7], [1, "#ffb3e8", 0]]), style: "mix-blend-mode:screen" }, bg);
+
+      /* confete flutuante atrás do texto, em duas profundidades */
+      const conf = el("g", {}, bg);
+      const RC = rng(55);
+      const confItems = [];
+      for (let i = 0; i < 26; i++) {
+        const big = i % 3 === 0;
+        const g = el("g", {}, conf);
+        pill(g, 0, 0, big ? 70 : 34, big ? 16 : 10, -18 + RC() * 10, ["#ffd3f1", "#7df0ff", "#ffe45c", "#8a4dff"][i % 4], big ? 0.35 : 0.85);
+        confItems.push({ g, x: RC() * 1920, y: RC() * 1080, v: 40 + RC() * 90, p: RC() * 6 });
+      }
+
+      /* atores: sombras projetadas chapadas e as duas cabeças */
+      const shadows = el("g", { opacity: 0.8 }, fg);
+      const shF = flatten(makeAnt(shadows, fg, "s2-sf", "fogo"), "#6d0f63");
+      const shN = flatten(makeAnt(shadows, fg, "s2-sn", "noite"), "#6d0f63");
+      const zapG = el("g", {}, fg);
+      const fire = makeAnt(fg, fg, "s2-fire", "fogo");
+      const night = makeAnt(fg, fg, "s2-night", "noite");
+
+      /* raio entre as mandíbulas */
+      const zapA = el("path", { fill: "none", stroke: "#fff", "stroke-width": 8, "stroke-linecap": "round", "stroke-linejoin": "round" }, fg);
+      const zapB = el("path", { fill: "none", stroke: "#ffe45c", "stroke-width": 16, "stroke-linecap": "round", "stroke-linejoin": "round", style: "mix-blend-mode:screen" }, fg);
+      /* gotinhas e farpas */
+      const bits = [];
+      const RB = rng(77);
+      for (let i = 0; i < 26; i++) {
+        const c = ["#fff", "#ffe45c", "#7df0ff", "#ffd3f1"][i % 4];
+        const n = el("rect", { x: -10, y: -3.5, width: 20, height: 7, rx: 3.5, fill: c }, fg);
+        bits.push({ n, a: RB() * 6.28, v: 340 + RB() * 720, t0: 0.26 + (i % 3) * 0.13, l: 0.75 + RB() * 1.3 });
+      }
+      /* moldura desfocada */
+      const fore = el("g", { style: "filter:blur(9px)" }, fg);
+      bush(fore, -240, 300, 1130, 150, "#2a0350", 3);
+      bush(fore, 1640, 2160, 1120, 160, "#1c0240", 4);
+
+      const lungeF = lane([[0, -150], [0.09, 0, "expo.out"], [0.42, -8], [0.52, 92, "back.out(1.8)"], [0.62, 70], [0.78, -80, "power2.in"]]);
+      const lungeN = lane([[0, 150], [0.1, 0, "expo.out"], [0.46, 6], [0.56, -92, "back.out(1.8)"], [0.64, -70], [0.78, 80, "power2.in"]]);
+      const mF = lane([[0, 0.5], [0.1, 0.1], [0.2, 0.1], [0.24, 1, "power4.out"], [0.3, 0.05, "power4.in"], [0.34, 0.9, "power4.out"], [0.52, 1], [0.76, 1.15]]);
+      const mN = lane([[0, 0.5], [0.1, 0.12], [0.34, 0.12], [0.38, 1.05, "power4.out"], [0.44, 0.05, "power4.in"], [0.48, 0.95, "power4.out"], [0.58, 1], [0.76, 1.15]]);
+      const hF = lane([[0, -8], [0.1, 0], [0.24, -7, "back.out(2)"], [0.3, 3], [0.52, -2], [0.78, -20, "power2.in"]]);
+      const hN = lane([[0, -8], [0.1, 0], [0.38, -7, "back.out(2)"], [0.44, 3], [0.56, -2], [0.78, -20, "power2.in"]]);
+      const brow = lane([[0, 18], [0.12, 30, "back.out(3)"]]);
+      const zap = lane([[0.49, 0], [0.52, 1, "power4.out"], [0.72, 1], [0.76, 0]]);
+
+      const feet = (x, y, fl, s, t, ph) => {
+        const w = (a, f, p) => a * Math.sin(t * f + p);
+        return [
+          [x + fl * 196 * s, y + 184 * s + w(3, 40, ph)],
+          [x + fl * 58 * s, y + 190 * s],
+          [x - fl * 128 * s, y + 190 * s],
+          [x + fl * 240 * s, y + 166 * s + w(3, 34, ph + 1)],
+          [x + fl * 100 * s, y + 172 * s],
+          [x - fl * 86 * s, y + 172 * s],
+        ];
+      };
+
+      function render(t) {
+        const shake = t > 0.51 ? 7 * Math.exp(-(t - 0.51) * 8) * Math.sin(t * 90) : 0;
+        const z = 1 + 0.018 * t + (t > 0.5 ? 0.012 : 0);
+        world.setAttribute("transform", `translate(${(-30 * t).toFixed(1)} ${(14 * t).toFixed(1)})`);
+        fg.setAttribute("style", `transform-origin:960px 540px;transform:translate(${shake.toFixed(1)}px,${(shake * 0.6).toFixed(1)}px) scale(${z.toFixed(4)})`);
+
+        confItems.forEach((c, i) => {
+          const x = ((c.x - c.v * t * 2 + 2200) % 2200) - 140;
+          const y = c.y + 14 * Math.sin(t * 3 + c.p) + c.v * t * 0.5;
+          c.g.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+        });
+
+        const s = 2.02;
+        const w = (a, f, p) => a * Math.sin(t * f + p);
+        const fx = 190 + lungeF(t);
+        const nx = 1730 + lungeN(t);
+        const y = 672;
+        const pF = {
+          x: fx, y: y + w(5, 11, 0), s, flip: 1, rot: -4 + w(1, 9, 0), gaster: w(3, 8, 0), head: hF(t), mand: mF(t),
+          brow: brow(t), lid: 0.36, look: [0.9, 0.12 + w(0.1, 37, 0)],
+          a1: -34 + w(5, 19, 0), a2: 6 + w(11, 27, 0.5), a1f: -128 + w(6, 17, 2), a2f: -170 + w(10, 31, 1),
+          rimX: 5, rimY: -5,
+        };
+        pF.feet = feet(fx, y, 1, s, t, 0);
+        const pN = {
+          x: nx, y: y + 6 + w(5, 10, 2), s, flip: -1, rot: -4 + w(1, 8, 2), gaster: w(3, 8, 1), head: hN(t), mand: mN(t),
+          brow: brow(t), lid: 0.36, look: [0.9, 0.12 + w(0.1, 41, 2)],
+          a1: -30 + w(5, 18, 2), a2: -4 + w(11, 29, 1.2), a1f: -128 + w(6, 16, 3), a2f: -168 + w(10, 33, 2),
+          rimX: 5, rimY: -5,
+        };
+        pN.feet = feet(nx, y + 6, -1, s, t, 2);
+        fire.pose(pF);
+        night.pose(pN);
+        /* sombra deslocada: dá a altura sem sair do 2D */
+        const off = (p, dx, dy) => Object.assign({}, p, { x: p.x + dx, y: p.y + dy, feet: p.feet.map((f) => [f[0] + dx, f[1] + dy]), rimX: 0, rimY: 0 });
+        shF.pose(off(pF, 46, 52));
+        shN.pose(off(pN, 46, 52));
+
+        /* faísca elétrica entre as pontas */
+        const zv = zap(t);
+        const a = fire.headPoint(pF, 318, 40);
+        const b = night.headPoint(pN, 318, 40);
+        if (zv > 0.01) {
+          const seed = Math.floor(t * 30);
+          const Rz = rng(seed + 5);
+          let d = `M ${a[0].toFixed(1)} ${a[1].toFixed(1)}`;
+          for (let i = 1; i < 6; i++) {
+            const q = i / 6;
+            d += ` L ${(a[0] + (b[0] - a[0]) * q).toFixed(1)} ${(a[1] + (b[1] - a[1]) * q + (Rz() - 0.5) * 70).toFixed(1)}`;
+          }
+          d += ` L ${b[0].toFixed(1)} ${b[1].toFixed(1)}`;
+          zapA.setAttribute("d", d);
+          zapB.setAttribute("d", d);
+        } else {
+          zapA.setAttribute("d", "");
+          zapB.setAttribute("d", "");
+        }
+        zapA.setAttribute("opacity", zv);
+        zapB.setAttribute("opacity", zv);
+
+        const cx = 960;
+        const cy = 640;
+        bits.forEach((B) => {
+          const age = t - B.t0;
+          if (age < 0 || age > 0.42) { B.n.setAttribute("opacity", 0); return; }
+          const q = age / 0.42;
+          const dist = B.v * (1 - Math.pow(1 - q, 2)) * 0.62;
+          const x = cx + Math.cos(B.a) * dist;
+          const yy = cy + Math.sin(B.a) * dist + 220 * q * q;
+          B.n.setAttribute("opacity", 1);
+          B.n.setAttribute("transform", `translate(${x.toFixed(1)} ${yy.toFixed(1)}) rotate(${((B.a * 180) / Math.PI).toFixed(1)}) scale(${(B.l * (1 - q * 0.7)).toFixed(3)})`);
+        });
+      }
+
+      const clock = { t: 0 };
+      const tl = gsap.timeline({ paused: true });
+      tl.to("#s2-halo", { opacity: 1, duration: 0.08, ease: "power2.out" }, 0.04);
+      tl.fromTo("#s2-w1", { opacity: 0, scale: 1.3, filter: "blur(8px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.12, ease: "power4.out" }, 0.05);
+      tl.fromTo("#s2-w2", { opacity: 0, scale: 1.08, filter: "blur(8px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.14, ease: "power4.out" }, 0.11);
+      tl.to(clock, { t: 0.8, duration: 0.8, ease: "none", onUpdate: () => render(clock.t) }, 0);
+      render(0);
+      window.__timelines["s2"] = tl;
+    })();
+  </script>
+</template>

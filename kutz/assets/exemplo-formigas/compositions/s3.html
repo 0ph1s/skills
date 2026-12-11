@@ -1,0 +1,307 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #2a0350; }
+    #s3-bg, #s3-fg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #s3-bg { z-index: 1; }
+    #s3-fg { z-index: 3; }
+    #s3-cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 2; }
+    #s3-halo {
+      position: absolute; left: 130px; top: 70px; width: 1660px; height: 450px; opacity: 0;
+      background: radial-gradient(closest-side, rgba(60, 3, 50, .95) 0%, rgba(60, 3, 50, .8) 50%, rgba(60, 3, 50, 0) 100%);
+    }
+    #s3-txt {
+      position: absolute; left: 0; width: 1920px; top: 210px; text-align: center;
+      font-family: Montserrat; font-weight: 700; font-size: 150px; line-height: 170px; color: #fff; letter-spacing: -0.01em;
+    }
+    #s3-txt span { display: inline-block; opacity: 0; }
+    #s3-flash { position: absolute; inset: 0; z-index: 5; background: #fff; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="s3" data-width="1920" data-height="1080">
+    <svg id="s3-bg" viewBox="0 0 1920 1080" data-layout-ignore></svg>
+    <div id="s3-cam" data-layout-ignore>
+      <div id="s3-halo" data-layout-ignore></div>
+      <div id="s3-txt" class="clip" data-start="0" data-duration="1.15" data-track-index="2"><span id="s3-w1">0</span> <span id="s3-w2">PIEDADE</span></div>
+    </div>
+    <svg id="s3-fg" viewBox="0 0 1920 1080" data-layout-ignore></svg>
+    <div id="s3-flash" data-layout-ignore></div>
+  </div>
+  <script>
+    (function () {
+      const { el, lin, rad, lane, ticks, pill, makeAnt, rng, star4, bush, blade, leaf } = Art;
+      const bg = document.getElementById("s3-bg");
+      const fg = document.getElementById("s3-fg");
+      const HITS = [0.13, 0.53, 0.87];
+      const CX = 960;
+      const CY = 640;
+
+      /* céu em explosão: branco-quente no centro, magenta e índigo nas bordas */
+      const sky = el("g", {}, bg);
+      el("rect", { x: -400, y: -400, width: 2720, height: 1880, fill: rad(bg, "s3a", CX, CY, 1180, [[0, "#fffbd0"], [0.1, "#ffe04a"], [0.26, "#ff8a12"], [0.46, "#e8245f"], [0.7, "#7a0f8c"], [1, "#16044f"]]) }, sky);
+
+      /* linhas de energia com pontinhas, irradiando do choque */
+      const rays = el("g", { "stroke-linecap": "round", fill: "none" }, sky);
+      const RR = rng(4);
+      const rayCols = ["#fff5b0", "#ffd21f", "#ff7ac8", "#ffb347"];
+      for (let i = 0; i < 90; i++) {
+        const a = (i / 90) * 6.283 + (RR() - 0.5) * 0.08;
+        const r0 = 240 + RR() * 240;
+        const r1 = r0 + 120 + RR() * 720;
+        const c = rayCols[i % 4];
+        const bend = (RR() - 0.5) * 80;
+        const x0 = Math.cos(a) * r0;
+        const y0 = Math.sin(a) * r0;
+        const x1 = Math.cos(a) * r1;
+        const y1 = Math.sin(a) * r1;
+        const mx = (x0 + x1) / 2 - Math.sin(a) * bend;
+        const my = (y0 + y1) / 2 + Math.cos(a) * bend;
+        el("path", { d: `M ${x0.toFixed(1)} ${y0.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`, stroke: c, "stroke-width": 2.5 + RR() * 4.5, opacity: 0.7 }, rays);
+        el("circle", { cx: x1, cy: y1, r: 3.5 + RR() * 5, fill: c, stroke: "none", opacity: 0.9 }, rays);
+      }
+
+      /* relevo em degraus, do mais quente ao mais frio */
+      const hills = el("g", {}, bg);
+      bush(hills, -200, 2120, 690, 110, "#a0167a", 2);
+      bush(hills, -200, 700, 760, 92, "#6a0f86", 3);
+      bush(hills, 1220, 2120, 760, 92, "#6a0f86", 5);
+      [[120, 800, 760, 120, 66], [320, 800, 520, -46, 30], [1600, 800, 560, 64, 34], [1830, 800, 820, -130, 74]].forEach((b) => blade(hills, b[0], b[1], b[2], b[3], b[4], "#2a0a78", "#ff8a3c", "#6a24c8"));
+      bush(hills, -200, 520, 820, 76, "#3a0a78", 6);
+      bush(hills, 1400, 2120, 820, 76, "#3a0a78", 8);
+
+      const ground = 930;
+      const groundG = el("g", {}, bg);
+      const gp = "M -200 880 C 300 846, 620 862, 960 852 C 1300 842, 1640 866, 2120 880 L 2120 1300 L -200 1300 Z";
+      el("path", { d: gp, fill: rad(bg, "s3r", CX, 860, 900, [[0, "#fff0a0"], [0.25, "#ff9a2e"], [0.6, "#e8245f"], [1, "#7a1fb0"]]), transform: "translate(0,-9)" }, groundG);
+      el("path", { d: gp, fill: lin(bg, "s3g", 0, 850, 0, 1080, [[0, "#3f0a78"], [0.55, "#1f0763"], [1, "#0b0238"]]) }, groundG);
+      el("ellipse", { cx: CX, cy: 890, rx: 800, ry: 74, fill: rad(bg, "s3p", CX, 890, 800, [[0, "#ff9a2e", 0.75], [0.5, "#e8245f", 0.28], [1, "#e8245f", 0]]), style: "mix-blend-mode:screen" }, groundG);
+      ticks(groundG, 80, [0, 900, 1920, 1070], { color: "#7a2ad8", len: 15, width: 5.5, angle: -6, opacity: 0.75 }, 31);
+      ticks(groundG, 40, [300, 870, 1620, 940], { color: "#ffb3a0", len: 10, width: 4, angle: -3, opacity: 0.85 }, 32);
+      const RP = rng(61);
+      for (let i = 0; i < 11; i++) {
+        const x = 40 + RP() * 1840;
+        const y = 950 + RP() * 110;
+        const r = 10 + RP() * 16;
+        el("ellipse", { cx: x, cy: y + r * 0.5, rx: r * 1.5, ry: r * 0.4, fill: "#090230" }, groundG);
+        el("ellipse", { cx: x, cy: y, rx: r * 1.1, ry: r * 0.8, fill: "#5a1cb0" }, groundG);
+        el("ellipse", { cx: x + r * 0.2, cy: y - r * 0.3, rx: r * 0.45, ry: r * 0.2, fill: "#ffb36b" }, groundG);
+      }
+
+      /* efeitos e atores */
+      const fx = el("g", {}, fg);
+      const dustG = el("g", {}, fg);
+      const fire = makeAnt(fg, fg, "s3-fire", "fogo");
+      const night = makeAnt(fg, fg, "s3-night", "noite");
+      const fxTop = el("g", {}, fg);
+
+      /* estrela do impacto: pontas chapadas em branco + amarelo */
+      function spike(parent, n, r0, r1, fill, seed) {
+        const R = rng(seed);
+        let d = "";
+        for (let i = 0; i < n * 2; i++) {
+          const a = (i / (n * 2)) * 6.283;
+          const r = i % 2 ? r0 : r1 * (0.7 + R() * 0.5);
+          d += `${i ? "L" : "M"} ${(Math.cos(a) * r).toFixed(1)} ${(Math.sin(a) * r).toFixed(1)} `;
+        }
+        return el("path", { d: d + "Z", fill }, parent);
+      }
+      const bursts = HITS.map((h, i) => {
+        const g = el("g", { opacity: 0 }, fxTop);
+        spike(g, 13, 54, 190, "#ff5a1f", 100 + i);
+        spike(g, 11, 44, 150, "#ffe04a", 200 + i);
+        spike(g, 9, 30, 96, "#fff", 300 + i);
+        const ringA = el("circle", { r: 10, fill: "none", stroke: "#fff", "stroke-width": 18 }, fxTop);
+        const ringB = el("circle", { r: 10, fill: "none", stroke: "#ffd21f", "stroke-width": 8 }, fxTop);
+        return { g, ringA, ringB };
+      });
+      const sparks = [];
+      const RS = rng(23);
+      HITS.forEach((h, hi) => {
+        for (let i = 0; i < 34; i++) {
+          const cols = ["#fff", "#ffe04a", "#ff8a12", "#7df0ff", "#ffd3f1"];
+          const n = el("rect", { x: -16, y: -4.5, width: 32, height: 9, rx: 4.5, fill: cols[i % 5] }, fxTop);
+          sparks.push({ n, h, a: RS() * 6.283, v: 500 + RS() * 1050, s: 0.6 + RS() * 1.1, life: 0.22 + RS() * 0.2, g: 500 + RS() * 900 });
+        }
+      });
+      const puffs = [];
+      HITS.forEach((h, hi) => {
+        [-1, 1].forEach((side) => {
+          for (let i = 0; i < 6; i++) {
+            const n = el("g", { fill: i % 2 ? "#d9a0ff" : "#ffb3d9" }, dustG);
+            el("circle", { r: 22 }, n);
+            el("circle", { cx: 20, cy: 6, r: 16 }, n);
+            el("circle", { cx: -18, cy: 8, r: 14 }, n);
+            puffs.push({ n, h, side, i });
+          }
+        });
+      });
+
+      /* moldura escura desfocada */
+      const fore = el("g", { style: "filter:blur(7px)" }, fg);
+      bush(fore, -260, 340, 1130, 150, "#090230", 41);
+      bush(fore, 1580, 2180, 1120, 170, "#06012a", 43);
+      leaf(fore, -30, 1040, 480, 120, -48, "#110356", "#2a0e9a", "#ff8a3c");
+      leaf(fore, 1960, 1090, 520, 124, -138, "#090230", "#2a0e9a", "#ff8a3c");
+
+      /* interpretação: investida, empurra-empurra e o arremesso */
+      const T1 = HITS[0];
+      const T2 = HITS[1];
+      const T3 = HITS[2];
+      const dLane = lane([[T1, 0], [T1 + 0.05, -30, "power4.out"], [T1 + 0.16, 44, "power2.out"], [T2 - 0.05, 66, "power2.inOut"], [T2, -60, "expo.out"], [T2 + 0.12, -96, "power2.out"], [T3 - 0.09, -106, "power1.inOut"], [T3 - 0.02, 16, "power4.in"], [T3, 36, "power2.out"]]);
+      const xFchg = lane([[0, 90], [T1, 668, "power2.in"]]);
+      const xNchg = lane([[0, 1830], [T1, 1252, "power2.in"]]);
+      const rotF = lane([[0, -3], [T1 - 0.03, -22, "power3.in"], [T1 + 0.08, -26, "power2.out"], [T2, -20], [T2 + 0.08, -30, "back.out(2)"], [T3 - 0.08, -14, "power2.inOut"], [T3, -40, "expo.out"], [1.15, -32]]);
+      const rotN = lane([[0, -3], [T1 - 0.03, -22, "power3.in"], [T1 + 0.08, -28, "power2.out"], [T2, -32], [T2 + 0.08, -18, "back.out(2)"], [T3 - 0.02, -28, "power2.inOut"]]);
+      const headF = lane([[0, 0], [T1, -6], [T3 - 0.08, 12], [T3, -28, "expo.out"], [1.15, -20]]);
+      const headN = lane([[0, 0], [T1, -6], [T3, 10]]);
+      const mandF = lane([[0, 1.1], [T1, 0.72, "power2.in"], [T3 - 0.06, 0.62], [T3 + 0.02, 1.25, "expo.out"]]);
+      const mandN = lane([[0, 1.1], [T1, 0.72, "power2.in"], [T3 - 0.02, 0.62], [T3 + 0.06, 1.2, "power2.out"]]);
+      const throwU = lane([[T3, 0], [1.15, 1, "power1.inOut"]]);
+      const camZ = lane([[0, 1], [T1, 1.07, "power4.out"], [T2 - 0.02, 1.1], [T3, 1.15, "expo.out"], [1.15, 1.03, "power2.inOut"]]);
+
+      function render(t) {
+        /* tremor da câmera, decai depois de cada golpe */
+        let sx = 0;
+        let sy = 0;
+        let pulse = 0;
+        HITS.forEach((h, i) => {
+          const a = t - h;
+          if (a < 0) return;
+          const e = Math.exp(-a * 15);
+          const amp = [20, 24, 34][i];
+          sx += amp * e * Math.sin(a * 92 + i);
+          sy += amp * 0.8 * e * Math.cos(a * 77 + i * 2);
+          pulse += e;
+        });
+        const z = camZ(t);
+        const camT = `translate(${(sx + 960).toFixed(2)} ${(sy + 620).toFixed(2)}) scale(${z.toFixed(4)}) translate(-960 -620)`;
+        const para = (k) => `translate(${(sx * k + 960).toFixed(2)} ${(sy * k + 620).toFixed(2)}) scale(${(1 + (z - 1) * k).toFixed(4)}) translate(-960 -620)`;
+        sky.setAttribute("transform", para(0.3));
+        rays.setAttribute("transform", `translate(${CX} ${CY}) rotate(${(t * 16).toFixed(2)}) scale(${(1 + pulse * 0.1 + t * 0.14).toFixed(3)})`);
+        hills.setAttribute("transform", para(0.6));
+        groundG.setAttribute("transform", camT);
+        dustG.setAttribute("transform", camT);
+        fx.setAttribute("transform", camT);
+        fxTop.setAttribute("transform", camT);
+        fore.setAttribute("transform", para(1.7));
+        document.getElementById("s3-cam").style.transform = `translate(${(sx * 0.55).toFixed(2)}px,${(sy * 0.55).toFixed(2)}px)`;
+
+        const wiggle = (a, f, p) => a * Math.sin(t * f + p);
+        const d = t >= T1 ? dLane(t) : 0;
+        const s = 1;
+
+        /* formiga de fogo */
+        const fxx = xFchg(t) + d;
+        const yF = ground - 90 + rotF(t) * 2.75 + wiggle(5, 44, 0) * (t > T1 ? 1 : 0);
+        const pF = {
+          x: fxx, y: yF, s, flip: 1, rot: rotF(t), gaster: -rotF(t) * 0.7 + wiggle(5, 38, 0), head: headF(t), mand: mandF(t),
+          brow: 34, lid: 0.42, look: [1, -0.1], ground, shadow: "#0a0238",
+          a1: -112 + wiggle(9, 31, 0), a2: -150 + wiggle(18, 43, 1), a1f: -130 + wiggle(10, 29, 2), a2f: -176 + wiggle(16, 39, 3),
+          rimX: 6, rimY: -2,
+        };
+        const stepF = Math.round(d / 36) * 16;
+        pF.feet = [
+          [fxx + 150 + wiggle(30, 40, 0), yF - 100 + wiggle(26, 52, 1)],
+          [xFchg(t) + 60 + stepF * 1.1, ground - 4],
+          [xFchg(t) - 200 + stepF * 0.8, ground + 6],
+          [fxx + 196 + wiggle(30, 36, 2), yF - 130 + wiggle(24, 47, 3)],
+          [xFchg(t) + 110 + stepF * 1.1, ground - 16],
+          [xFchg(t) - 148 + stepF * 0.8, ground - 12],
+        ];
+        fire.pose(pF);
+
+        /* formiga da noite */
+        const u = t > T3 ? throwU(t) : 0;
+        const nxx = xNchg(t) + d + u * 640;
+        const yN = ground - 90 + rotN(t) * 2.75 + wiggle(5, 40, 2) * (t > T1 ? 1 : 0) - u * 900;
+        const rotNow = rotN(t) + u * 520;
+        const pN = {
+          x: nxx, y: yN, s, flip: -1, rot: rotNow, gaster: -rotN(t) * 0.7 + wiggle(5, 34, 2) - u * 30, head: headN(t), mand: mandN(t),
+          brow: t > T3 ? -18 : 34, lid: t > T3 ? 0.05 : 0.42, look: t > T3 ? [wiggle(1, 50, 0), wiggle(1, 57, 1)] : [1, -0.1],
+          ground: t > T3 ? null : ground, shadow: "#0a0238",
+          a1: -106 + wiggle(9, 33, 1), a2: -148 + wiggle(18, 41, 2), a1f: -126 + wiggle(10, 27, 3), a2f: -172 + wiggle(16, 37, 4),
+          rimX: 6, rimY: -2,
+        };
+        const stepN = Math.round(d / 36) * 16;
+        if (t > T3) {
+          /* pernas se debatendo no ar: alvos relativos ao corpo girado */
+          const off = [[160, 120], [50, 170], [-120, 150], [190, 90], [90, 150], [-90, 130]];
+          pN.feet = off.map((o, i) => {
+            const fl = wiggle(46, 58 + i * 7, i);
+            const q = night.point(pN, o[0] + fl, o[1] + wiggle(38, 63 + i * 5, i * 2));
+            return q;
+          });
+        } else {
+          pN.feet = [
+            [nxx - 150 + wiggle(30, 42, 1), yN - 100 + wiggle(26, 49, 2)],
+            [xNchg(t) - 60 + stepN * 1.1, ground - 4],
+            [xNchg(t) + 200 + stepN * 0.8, ground + 6],
+            [nxx - 196 + wiggle(30, 38, 3), yN - 130 + wiggle(24, 44, 0)],
+            [xNchg(t) - 110 + stepN * 1.1, ground - 16],
+            [xNchg(t) + 148 + stepN * 0.8, ground - 12],
+          ];
+        }
+        night.pose(pN);
+
+        /* efeitos */
+        const hitX = (i) => CX + (i === 0 ? 0 : i === 1 ? -60 : 36);
+        bursts.forEach((b, i) => {
+          const a = t - HITS[i];
+          if (a < 0 || a > 0.32) {
+            b.g.setAttribute("opacity", 0);
+            b.ringA.setAttribute("opacity", 0);
+            b.ringB.setAttribute("opacity", 0);
+            return;
+          }
+          const k = gsap.parseEase("expo.out")(Math.min(1, a / 0.11));
+          const fade = Math.max(0, 1 - a / 0.15);
+          b.g.setAttribute("opacity", fade.toFixed(3));
+          b.g.setAttribute("transform", `translate(${hitX(i)} ${CY}) rotate(${(i * 40 + a * 200).toFixed(1)}) scale(${(0.5 + k * (0.9 + i * 0.25)).toFixed(3)})`);
+          const rq = gsap.parseEase("power3.out")(a / 0.32);
+          const rr = 40 + rq * (520 + i * 110);
+          b.ringA.setAttribute("cx", hitX(i));
+          b.ringA.setAttribute("cy", CY);
+          b.ringA.setAttribute("r", rr.toFixed(1));
+          b.ringA.setAttribute("stroke-width", (22 * (1 - a / 0.32)).toFixed(1));
+          b.ringA.setAttribute("opacity", (1 - a / 0.32).toFixed(3));
+          b.ringB.setAttribute("cx", hitX(i));
+          b.ringB.setAttribute("cy", CY);
+          b.ringB.setAttribute("r", (rr * 0.72).toFixed(1));
+          b.ringB.setAttribute("stroke-width", (10 * (1 - a / 0.32)).toFixed(1));
+          b.ringB.setAttribute("opacity", (0.9 * (1 - a / 0.32)).toFixed(3));
+        });
+        sparks.forEach((P) => {
+          const a = t - P.h;
+          if (a < 0 || a > P.life) { P.n.setAttribute("opacity", 0); return; }
+          const q = a / P.life;
+          const dist = P.v * a * (1 - q * 0.45);
+          const x = CX + Math.cos(P.a) * dist;
+          const y = CY + Math.sin(P.a) * dist + P.g * a * a;
+          P.n.setAttribute("opacity", 1);
+          P.n.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${((P.a * 180) / Math.PI).toFixed(1)}) scale(${(P.s * (1 - q * 0.75)).toFixed(3)} ${(P.s * (1 - q * 0.5)).toFixed(3)})`);
+        });
+        puffs.forEach((P) => {
+          const a = t - P.h - P.i * 0.008;
+          if (a < 0 || a > 0.3) { P.n.setAttribute("opacity", 0); return; }
+          const q = a / 0.3;
+          const x = CX + P.side * (120 + P.i * 66 + q * 240) + (P.i % 2 ? 16 : -16);
+          const y = ground - 8 - q * (34 + (P.i % 3) * 26);
+          P.n.setAttribute("opacity", (0.9 * (1 - q)).toFixed(3));
+          P.n.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(0.5 + q * (0.9 + (P.i % 3) * 0.3)).toFixed(3)})`);
+        });
+      }
+
+      const clock = { t: 0 };
+      const tl = gsap.timeline({ paused: true });
+      /* flash: 1 frame branco no primeiro golpe; os outros mais curtos */
+      tl.fromTo("#s3-flash", { opacity: 1 }, { opacity: 0, duration: 0.1, ease: "power2.out", immediateRender: false }, T1);
+      tl.fromTo("#s3-flash", { opacity: 0.5 }, { opacity: 0, duration: 0.07, ease: "power2.out", immediateRender: false }, T2);
+      tl.fromTo("#s3-flash", { opacity: 0.8 }, { opacity: 0, duration: 0.09, ease: "power2.out", immediateRender: false }, T3);
+      /* o texto chega exatamente no golpe */
+      tl.to("#s3-halo", { opacity: 1, duration: 0.05, ease: "power2.out" }, T1);
+      tl.fromTo("#s3-w1", { opacity: 0, scale: 1.6, filter: "blur(10px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.13, ease: "expo.out" }, T1);
+      tl.fromTo("#s3-w2", { opacity: 0, scale: 1.14, filter: "blur(10px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.15, ease: "expo.out" }, T1 + 0.033);
+      tl.to(clock, { t: 1.15, duration: 1.15, ease: "none", onUpdate: () => render(clock.t) }, 0);
+      render(0);
+      window.__timelines["s3"] = tl;
+    })();
+  </script>
+</template>

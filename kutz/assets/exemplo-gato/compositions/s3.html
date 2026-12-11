@@ -1,0 +1,161 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #fcd41c; }
+    #s3-bg, #s3-fg, #s3-lz { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #s3-bg { z-index: 1; }
+    #s3-lz { z-index: 2; mix-blend-mode: screen; }
+    #s3-fg { z-index: 3; }
+  </style>
+  <div id="root" data-composition-id="s3" data-width="1920" data-height="1080">
+    <!-- de trás para a frente: mundo, luz, íris, estrela, ator e moldura. -->
+    <svg id="s3-bg" viewBox="0 0 1920 1080" data-layout-ignore><defs></defs></svg>
+    <svg id="s3-lz" viewBox="0 0 1920 1080" data-layout-ignore><defs></defs></svg>
+    <svg id="s3-fg" viewBox="0 0 1920 1080" data-layout-ignore><defs></defs></svg>
+  </div>
+  <script>
+    (function () {
+      const { el, lin, lane, bush, ticks, stars, pill, star4, rng } = Art;
+      const { makeCat, makeStar, telhas, GATO_SOMBRA } = Filme;
+      const bg = document.getElementById("s3-bg");
+      const fg = document.getElementById("s3-fg");
+      const lz = document.getElementById("s3-lz");
+      const DUR = 1.1;
+      const ID = "s3";
+      const ST = [1500, 300];
+
+      /* 1. FUNDO: sol e ferrugem, com a estrela no lugar do sol */
+      el("rect", { x: -40, y: -40, width: 2000, height: 1160, fill: lin(bg, ID + "a", 0, 0, 0, 1000, [[0, "#fdf796"], [0.34, "#fcd41c"], [0.68, "#f09a12"], [1, "#a8430c"]]) }, bg);
+      const raios = el("g", {}, bg);
+      for (let i = 0; i < 16; i++) {
+        const a = (i / 16) * 6.283;
+        const w = 0.07 + (i % 3) * 0.022;
+        el("path", { d: `M 0 0 L ${Math.cos(a - w) * 2400} ${Math.sin(a - w) * 2400} L ${Math.cos(a + w) * 2400} ${Math.sin(a + w) * 2400} Z`, fill: "#fff7b0", opacity: 0.42 }, raios);
+      }
+      const farL = el("g", {}, bg);
+      const midL = el("g", {}, bg);
+      const nearL = el("g", {}, bg);
+      ticks(farL, 40, [0, 40, 1920, 620], { color: "#fff7b0", len: 22, width: 5, angle: 12, opacity: 0.8 }, 6);
+      stars(farL, 34, [0, 0, 1920, 640], ["#fffbe0", "#ffffff", "#ff8a12"], 22);
+      /* cidade e nuvens em degraus de ferrugem */
+      bush(farL, -60, 1980, 900, 110, "#f0a01c", 5);
+      bush(midL, -60, 1980, 970, 96, "#c9620f", 9);
+      bush(midL, 760, 1980, 1020, 70, "#8a3b0c", 13);
+
+      /* 3. CHÃO: a ponta do telhado de onde ele pulou, lá embaixo */
+      telhas(nearL, -60, 520, 934, 1120, 56, ["#631c07", "#4a1208", "#2c0a12"], "#ffb02e", 15);
+      el("rect", { x: -80, y: 900, width: 720, height: 46, rx: 22, fill: "#fff0a0", transform: "translate(4,-5)" }, nearL);
+      el("rect", { x: -80, y: 900, width: 720, height: 46, rx: 22, fill: "#631c07" }, nearL);
+      ticks(nearL, 24, [0, 908, 610, 938], { color: "#ffb02e", len: 10, width: 3.2, opacity: 0.7, angle: 0 }, 19);
+
+      /* ÍRIS: o céu de índigo fecha em volta da estrela que foge */
+      const defs = Art.defsOf(fg);
+      const cp = el("clipPath", { id: ID + "ir" }, defs);
+      const cpP = el("path", { "clip-rule": "evenodd" }, cp);
+      const iris = el("g", { "clip-path": `url(#${ID}ir)` }, fg);
+      el("rect", { x: -40, y: -40, width: 2000, height: 1160, fill: lin(fg, ID + "ig", 0, 0, 0, 1080, [[0, "#0f0337"], [0.6, "#170854"], [1, "#2f1274"]]) }, iris);
+      stars(iris, 120, [0, 0, 1920, 1000], ["#673acb", "#31a0cc", "#bb94ce", "#ffffff"], 44);
+      telhas(iris, -60, 520, 934, 1120, 56, ["#170854", "#0f0337", "#090125"], "#673acb", 15);
+      el("rect", { x: -80, y: 900, width: 720, height: 46, rx: 22, fill: "#2f1274" }, iris);
+      const borda = el("circle", { fill: "none", stroke: "#ffe04a", "stroke-width": 8, opacity: 0 }, fg);
+
+      /* 4. ATOR */
+      const estrela = makeStar(fg, fg, ID + "st", 100, { len: 900, seed: 8, luz: lz });
+      const ping = el("g", { opacity: 0 }, fg);
+      star4(ping, 0, 0, 70, "#ff8a12");
+      star4(ping, 0, 0, 48, "#fff");
+      const ator = el("g", {}, fg);
+      const gato = makeCat(ator, fg, ID + "cat", { pal: GATO_SOMBRA });
+
+      /* 5. MOLDURA */
+      const fore = el("g", { style: "filter:blur(8px)" }, fg);
+      bush(fore, 1520, 2150, 1100, 150, "#2c0a12", 53);
+      bush(fore, -240, 260, 1130, 110, "#1c0612", 51);
+
+      /* 6. PISTAS */
+      const zoom = lane([[0, 1.05], [0.38, 1.0, "power2.out"], [DUR, 1.04, "power1.inOut"]]);
+      const FUGA = 0.38;
+      const OLHA = 0.62;
+      const QUEDA = 0.86;
+      const cx = lane([[0, 560], [0.36, 1020, "power2.out"], [DUR, 1056]]);
+      const cy = lane([[0, 930], [0.36, 548, "power2.out"], [QUEDA, 558, "power1.inOut"], [DUR, 1520, "power3.in"]]);
+      const giro = lane([[0, -54], [0.36, -40, "power1.out"], [0.58, -12, "back.out(1.7)"], [QUEDA, -8], [DUR, 20, "power2.in"]]);
+      const sxL = lane([[0, 1.22], [0.36, 1.1], [0.5, 1, "back.out(2)"], [QUEDA, 1], [QUEDA + 0.06, 0.92], [DUR, 0.86]]);
+      const syL = lane([[0, 0.86], [0.36, 0.94], [0.5, 1, "back.out(2)"], [QUEDA, 1], [QUEDA + 0.06, 1.1], [DUR, 1.2]]);
+      const stx = lane([[0, ST[0]], [FUGA, ST[0]], [FUGA + 0.16, 1848, "power3.out"], [DUR, 1860]]);
+      const sty = lane([[0, ST[1]], [FUGA, ST[1]], [FUGA + 0.16, 70, "power3.out"], [DUR, 62]]);
+      const sts = lane([[0, 1], [FUGA, 1.06], [FUGA + 0.18, 0.2, "power3.out"]]);
+      const stc = lane([[0, 0.12], [FUGA, 0.12], [FUGA + 0.06, 1.2, "expo.out"], [FUGA + 0.24, 0.25, "power2.out"]]);
+      /* íris: abre o mundo inteiro, fecha sobre a estrela, sobra um fiapo */
+      const irisR = lane([[0, 2500], [0.46, 2500], [0.74, 130, "power3.inOut"], [0.9, 70], [0.98, 0, "power2.in"]]);
+      /* cara: mira na estrela; pega no ar vazio; olha para a câmera; pisca; entende */
+      const headL = lane([[0, 2], [FUGA, -6], [FUGA + 0.08, -22, "back.out(2)"], [OLHA, -14], [OLHA + 0.08, 6, "back.out(2)"], [QUEDA, 6], [QUEDA + 0.08, 16], [DUR, 30]]);
+      const lookX = lane([[0, 0.8], [FUGA + 0.02, 0.8], [FUGA + 0.1, 1], [OLHA, 1], [OLHA + 0.05, 0.05, "power3.out"]]);
+      const lookY = lane([[0, -0.7], [FUGA + 0.1, -0.95], [OLHA, -0.9], [OLHA + 0.05, 0.1, "power3.out"], [QUEDA, 0.1], [QUEDA + 0.06, 0.9]]);
+      const palp = lane([[0, -0.1], [OLHA, -0.18], [0.76, -0.18], [0.78, 0.98, "none"], [0.82, 0.98], [0.84, 0.05, "none"], [QUEDA, 0.05], [QUEDA + 0.05, -0.34, "back.out(2)"]]);
+      const brow = lane([[0, -8], [OLHA + 0.05, -8], [OLHA + 0.1, 6], [QUEDA, 6], [QUEDA + 0.05, -20]]);
+      const boca = lane([[0, 0.12], [FUGA, 0.14], [OLHA, 0.06], [OLHA + 0.05, 0], [QUEDA, 0], [QUEDA + 0.05, 0.42, "back.out(2)"], [DUR, 0.7]]);
+      const orelhaL = lane([[0, 1], [QUEDA, 0.6], [QUEDA + 0.04, -0.9, "power3.out"], [DUR, -1]]);
+      /* a pata de frente estica até a estrela e depois fecha em nada */
+      const pataX = lane([[0, 980], [0.32, 1388, "power2.out"], [FUGA + 0.05, 1394], [0.64, 1452, "back.out(1.7)"], [QUEDA, 1446]]);
+      const pataY = lane([[0, 690], [0.32, 356, "power2.out"], [FUGA + 0.05, 340], [0.64, 590, "back.out(1.7)"], [QUEDA, 600]]);
+
+      function render(t) {
+        const c = zoom(t);
+        const place = (g, k, cy0) => g.setAttribute("transform", `translate(1000 ${cy0}) scale(${(1 + (c - 1) * k).toFixed(4)}) translate(-1000 ${-cy0})`);
+        place(farL, 0.25, 800);
+        place(midL, 0.55, 900);
+        place(nearL, 1, 950);
+        place(ator, 1, 560);
+        place(fore, 1.9, 900);
+
+        const X = stx(t);
+        const Y = sty(t);
+        raios.setAttribute("transform", `translate(${X.toFixed(1)} ${Y.toFixed(1)}) rotate(${(t * 20).toFixed(2)})`);
+        estrela.render(X, Y, -34, sts(t), t, stc(t));
+        const R = irisR(t);
+        cpP.setAttribute("d", `M -60 -60 H 2000 V 1140 H -60 Z M ${(X - R).toFixed(1)} ${Y.toFixed(1)} a ${R.toFixed(1)} ${R.toFixed(1)} 0 1 0 ${(2 * R).toFixed(1)} 0 a ${R.toFixed(1)} ${R.toFixed(1)} 0 1 0 ${(-2 * R).toFixed(1)} 0 Z`);
+        iris.setAttribute("opacity", R > 2400 ? 0 : 1);
+        borda.setAttribute("cx", X.toFixed(1));
+        borda.setAttribute("cy", Y.toFixed(1));
+        borda.setAttribute("r", R.toFixed(1));
+        borda.setAttribute("opacity", R > 2400 || R < 1 ? 0 : 1);
+        estrela.g.setAttribute("opacity", R < 1 ? 0 : 1);
+
+        /* sobra um brilho no céu escuro, logo antes de ele despencar */
+        const a = t - 0.98;
+        if (a >= 0 && a < 0.12) {
+          const q = a / 0.12;
+          ping.setAttribute("opacity", 1);
+          ping.setAttribute("transform", `translate(${X.toFixed(1)} ${Y.toFixed(1)}) rotate(${(a * 300).toFixed(1)}) scale(${(q < 0.3 ? q / 0.3 : 1 - (q - 0.3) / 0.7).toFixed(3)})`);
+        } else ping.setAttribute("opacity", 0);
+
+        const rot = giro(t);
+        const flutua = t > 0.36 && t < QUEDA ? Math.sin(t * 7) * 3 : 0;
+        const p = {
+          x: cx(t), y: cy(t) + flutua, s: 1.3, rot, sx: sxL(t), sy: syL(t),
+          head: headL(t) - rot * 0.75, hs: 1.08, neckY: t > QUEDA ? -(t - QUEDA) * 90 : 0, ear: orelhaL(t),
+          look: [lookX(t), lookY(t)], lid: palp(t), brow: brow(t), boca: boca(t),
+          tail: { ang: 172 + rot * 0.3 + (t > QUEDA ? 60 * Math.min(1, (t - QUEDA) * 6) : 0), len: 320, curl: 130, wave: 22, phase: t * 12 },
+          garra: t < 0.5,
+          dobras: [1, -1, 1, -1], pernas: [108, 112],
+          feet: [[0, 0], [0, 0], [0, 0], [0, 0]],
+        };
+        const solto = t > QUEDA ? Math.min(1, (t - QUEDA) * 7) : 0;
+        const bal = Math.sin(t * 11);
+        /* pata de frente em coordenadas de cena; as outras penduradas no corpo */
+        p.feet[0] = solto ? gato.point(p, 196, -230 - bal * 10) : [pataX(t), pataY(t) + flutua];
+        p.feet[1] = gato.point(p, -176 + bal * 10, 182 - solto * 340);
+        p.feet[2] = gato.point(p, 230 - solto * 20, 60 - solto * 280 + bal * 8);
+        p.feet[3] = gato.point(p, -120 - bal * 12, 196 - solto * 370);
+        gato.pose(p);
+      }
+
+      /* 7. RELÓGIO */
+      const clock = { t: 0 };
+      const tl = gsap.timeline({ paused: true });
+      tl.to(clock, { t: DUR, duration: DUR, ease: "none", onUpdate: () => render(clock.t) }, 0);
+      render(0);
+      window.__timelines["s3"] = tl;
+    })();
+  </script>
+</template>

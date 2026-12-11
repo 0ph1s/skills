@@ -1,0 +1,165 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #10b5fd; }
+    #s4-bg, #s4-fg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #s4-bg { z-index: 1; }
+    #s4-fg { z-index: 3; }
+  </style>
+  <div id="root" data-composition-id="s4" data-width="1920" data-height="1080">
+    <!-- de trás para a frente: mundo, atores e moldura. -->
+    <svg id="s4-bg" viewBox="0 0 1920 1080" data-layout-ignore><defs></defs></svg>
+    <svg id="s4-fg" viewBox="0 0 1920 1080" data-layout-ignore><defs></defs></svg>
+  </div>
+  <script>
+    (function () {
+      const { el, lin, lane, bush, ticks, pill, rng, coral } = Art;
+      const { makeCat, telhas } = Filme;
+      const bg = document.getElementById("s4-bg");
+      const fg = document.getElementById("s4-fg");
+      const DUR = 0.8;
+      const ID = "s4";
+      const ALTURA = 1400; /* cada faixa que rola se repete a cada 1400 px */
+
+      /* 1. FUNDO: ciano limpo, sem chão, sem nada: só o vazio */
+      el("rect", { width: 1920, height: 1080, fill: lin(bg, ID + "a", 0, 0, 0, 1080, [[0, "#50ebee"], [0.4, "#33d5f5"], [1, "#10b5fd"]]) }, bg);
+
+      /* 2. LONGE: nuvens e prédio claro à direita, em tom próximo do céu */
+      function rolo(pai) {
+        const g = el("g", {}, pai);
+        const a = el("g", {}, g);
+        const b = el("g", { transform: `translate(0 ${ALTURA})` }, g);
+        return { g, a, b };
+      }
+      const nuvens = rolo(bg);
+      [nuvens.a, nuvens.b].forEach((n, i) => {
+        Art.scallops(n, [[1320, 300, 90], [1420, 270, 120], [1540, 300, 96], [1640, 330, 70], [1200, 335, 54]], "#a8f6ff");
+        Art.scallops(n, [[1320, 345, 76], [1450, 340, 86], [1590, 350, 66]], "#7deefa");
+        Art.scallops(n, [[780, 880, 70], [870, 850, 96], [980, 880, 74], [1060, 905, 48]], "#a8f6ff");
+      });
+      const predioLonge = rolo(bg);
+      [predioLonge.a, predioLonge.b].forEach((n, i) => {
+        el("rect", { x: 1610, y: -40, width: 400, height: ALTURA + 80, fill: "#1f9fd8" }, n);
+        el("rect", { x: 1610, y: -40, width: 8, height: ALTURA + 80, fill: "#a8f6ff" }, n);
+        const R = rng(7 + i);
+        for (let l = 0; l < 13; l++) for (let c = 0; c < 4; c++) el("rect", { x: 1646 + c * 78, y: 20 + l * 106, width: 44, height: 64, rx: 7, fill: R() < 0.3 ? "#fffbc4" : "#1878b4", opacity: 0.9 }, n);
+      });
+
+      /* riscos de velocidade */
+      const riscos = rolo(bg);
+      [riscos.a, riscos.b].forEach((n, i) => {
+        const R = rng(31 + i);
+        for (let k = 0; k < 16; k++) pill(n, 520 + R() * 1060, R() * ALTURA, 240 + R() * 340, 12 + R() * 14, 90, k % 3 ? "#7deefa" : "#a8f6ff", 0.6);
+      });
+
+      /* 3. PAREDE: mais perto, escura, com tijolo e janela */
+      const parede = rolo(bg);
+      [parede.a, parede.b].forEach((n, i) => {
+        el("rect", { x: -40, y: -60, width: 520, height: ALTURA + 120, fill: lin(bg, ID + "pw" + i, -40, 0, 480, 0, [[0, "#0b3a60"], [0.7, "#1f5c7b"], [1, "#2a7ca0"]]) }, n);
+        el("rect", { x: 474, y: -60, width: 12, height: ALTURA + 120, fill: "#c8fbff" }, n);
+        const R = rng(11 + i);
+        for (let k = 0; k < 70; k++) pill(n, 20 + R() * 420, R() * ALTURA, 46, 18, 0, k % 3 ? "#174a70" : "#2d82a8", 0.8);
+        ticks(n, 80, [10, 0, 460, ALTURA], { color: "#0b3a60", len: 10, width: 3.4, opacity: 0.8, angle: 0 }, 5 + i);
+        [130, 830].forEach((wy, j) => {
+          el("rect", { x: 100, y: wy - 14, width: 270, height: 360, rx: 18, fill: "#0b2c50" }, n);
+          el("rect", { x: 118, y: wy + 4, width: 234, height: 300, rx: 12, fill: lin(bg, ID + "wn" + i + j, 0, wy, 0, wy + 300, [[0, "#ffe04a"], [1, "#ff8a12"]]) }, n);
+          el("rect", { x: 227, y: wy + 4, width: 16, height: 300, fill: "#0b2c50" }, n);
+          el("rect", { x: 118, y: wy + 140, width: 234, height: 14, fill: "#0b2c50" }, n);
+          pill(n, 172, wy + 56, 60, 10, -30, "#fffbd0", 0.9);
+          el("rect", { x: 84, y: wy + 340, width: 302, height: 28, rx: 12, fill: "#c8fbff" }, n);
+        });
+      });
+
+      /* 4. ATOR: gato, telhas que caíram junto e o chão que sobe */
+      const chao = el("g", {}, fg);
+      el("path", { d: "M -60 40 C 400 0, 1500 0, 1980 40 L 1980 500 L -60 500 Z", fill: "#ff7ac8", transform: "translate(0,-9)" }, chao);
+      el("path", { d: "M -60 40 C 400 0, 1500 0, 1980 40 L 1980 500 L -60 500 Z", fill: lin(fg, ID + "cg", 0, 0, 0, 340, [[0, "#c2298f"], [0.4, "#7a0f8c"], [1, "#3a0458"]]) }, chao);
+      ticks(chao, 60, [0, 40, 1920, 300], { color: "#ff7ac8", len: 14, width: 5, opacity: 0.6, angle: 0 }, 9);
+
+      const TELHA = "M -46 -30 L 46 -30 L 46 6 C 46 44, -46 44, -46 6 Z";
+      const telhasSoltas = [[1450, 0.5, 1.5, 2.2, 0.8], [660, 0.3, 1.05, -3, 0.6], [1500, -0.2, 0.8, 3.6, 0.16]].map((q, i) => {
+        const g = el("g", {}, fg);
+        el("path", { d: TELHA, fill: "#d0a0ff", transform: "translate(0,-4)" }, g);
+        el("path", { d: TELHA, fill: lin(fg, ID + "t" + i, 0, -30, 0, 40, [[0, "#7a3fd0"], [1, "#2f0f6e"]]) }, g);
+        pill(g, 0, 10, 44, 6, 0, "#9a6ae0", 0.9);
+        return { g, x: q[0], ph: q[1], s: q[2], v: q[3], k: q[4] };
+      });
+
+      const ator = el("g", {}, fg);
+      const gato = makeCat(ator, fg, ID + "cat");
+
+      /* 5. MOLDURA: ferragem e cabo passando rente à câmera, desfocados */
+      const fore = rolo(fg);
+      fore.g.setAttribute("style", "filter:blur(8px)");
+      [fore.a, fore.b].forEach((n, i) => {
+        el("rect", { x: -60, y: -40, width: 170, height: ALTURA + 80, fill: "#04233f" }, n);
+        el("rect", { x: 80, y: 180 + i * 220, width: 200, height: 60, rx: 24, fill: "#04233f" }, n);
+        el("rect", { x: 80, y: 900 - i * 180, width: 150, height: 44, rx: 20, fill: "#04233f" }, n);
+        Art.scallops(n, [[1960, 320, 96], [1900, 390, 60], [1970, 470, 110]], "#06305e");
+        Art.scallops(n, [[1950, 1100, 120], [1880, 1170, 86]], "#06305e");
+      });
+
+      /* 6. PISTAS */
+      const CONTATO = 0.74;
+      const cy = lane([[0, 460], [0.5, 470, "power1.inOut"], [CONTATO, 700, "power3.in"], [DUR, 742, "power2.out"]]);
+      const cx = lane([[0, 1000], [DUR, 1060]]);
+      const giro = lane([[0, -36], [CONTATO, 12, "power1.inOut"], [DUR, 4]]);
+      const chaoY = lane([[0, 1200], [0.5, 1200], [CONTATO, 800, "power3.in"], [DUR, 800]]);
+      const esmaga = lane([[0, 0], [CONTATO, 0], [CONTATO + 0.03, 1, "power3.out"]]);
+      const velocidade = lane([[0, 1500], [0.5, 2600, "power2.in"], [CONTATO, 3400, "power2.in"]]);
+      /* posição acumulada da queda: integral fechada da pista, para não depender do quadro anterior */
+      const rola = (t) => {
+        let d = 0;
+        const n = Math.ceil(t * 120);
+        for (let i = 0; i < n; i++) d += velocidade((i + 0.5) / 120) / 120;
+        return d;
+      };
+
+      const roll = (R, k, d) => {
+        const y = -((d * k) % ALTURA);
+        R.g.setAttribute("transform", `translate(0 ${y.toFixed(1)})`);
+      };
+
+      function render(t) {
+        const d = rola(Math.min(t, CONTATO));
+        roll(nuvens, 0.14, d);
+        roll(predioLonge, 0.3, d);
+        roll(riscos, 1.2, d);
+        roll(parede, 0.7, d);
+        roll(fore, 1.9, d);
+        chao.setAttribute("transform", `translate(0 ${chaoY(t).toFixed(1)})`);
+
+        telhasSoltas.forEach((T) => {
+          const yy = 200 + 620 * T.k * Math.sin(T.ph + t * 1.4) - (t > CONTATO ? -0 : 0);
+          T.g.setAttribute("transform", `translate(${(T.x + 14 * Math.sin(t * 9 + T.ph * 9)).toFixed(1)} ${yy.toFixed(1)}) rotate(${(t * T.v * 90 + T.ph * 200).toFixed(1)}) scale(${T.s})`);
+        });
+
+        const e = esmaga(t);
+        const rot = giro(t);
+        const f = 1 - e;
+        const S = 1.14;
+        const p = {
+          x: cx(t) + f * 8 * Math.sin(t * 13), y: cy(t), s: S, rot,
+          sx: 0.94 + 0.54 * e, sy: 1.12 - 0.72 * e,
+          head: (-rot * 0.55 + 12 * Math.sin(t * 17)) * f, hs: 1.1, hsy: 1 + e * 0.5, neckX: -10 * f, neckY: -22 * f, ear: 1.1 * f,
+          look: [0.1, -0.7 + e], lid: -0.36 + e * 1.2, lidL: -0.3 + e * 1.2, brow: -20 * f, boca: 1 - e * 0.6,
+          tail: { ang: -128 + rot * 0.4, len: 340, curl: 40, wave: 44, phase: t * 26 },
+          pernas: [108, 112], dobras: [1, -1, 1, -1], feet: [[0, 0], [0, 0], [0, 0], [0, 0]],
+        };
+        const b = (i, fq) => Math.sin(t * fq + i * 1.7);
+        /* patas se debatendo, cada uma com sua frequência; todas em cima, nada apoiado */
+        p.feet[0] = gato.point(p, 228 + 34 * b(0, 37), -130 + 60 * b(1, 29));
+        p.feet[1] = gato.point(p, -216 + 40 * b(2, 41), -110 + 60 * b(3, 31));
+        p.feet[2] = gato.point(p, 266 + 30 * b(4, 33), 20 + 56 * b(5, 27));
+        p.feet[3] = gato.point(p, -176 + 36 * b(6, 35), 90 + 60 * b(7, 39));
+        gato.pose(p);
+      }
+
+      /* 7. RELÓGIO */
+      const clock = { t: 0 };
+      const tl = gsap.timeline({ paused: true });
+      tl.to(clock, { t: DUR, duration: DUR, ease: "none", onUpdate: () => render(clock.t) }, 0);
+      render(0);
+      window.__timelines["s4"] = tl;
+    })();
+  </script>
+</template>

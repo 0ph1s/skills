@@ -1,0 +1,131 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #4057c9; }
+    #s2-bg, #s2-fg, #s2-lz { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #s2-bg { z-index: 1; }
+    #s2-lz { z-index: 3; mix-blend-mode: screen; }
+    #s2-fg { z-index: 4; }
+    #s2-halo {
+      position: absolute; z-index: 2; left: 700px; top: 10px; width: 1360px; height: 480px; opacity: 0;
+      background: radial-gradient(closest-side, rgba(14, 7, 77, .92) 0%, rgba(14, 7, 77, .7) 50%, rgba(14, 7, 77, 0) 100%);
+    }
+    #s2-txt {
+      position: absolute; z-index: 2; left: 840px; width: 1080px; top: 110px; text-align: center;
+      font-family: Montserrat; font-weight: 700; font-size: 128px; line-height: 160px; color: #fff; letter-spacing: -0.01em;
+    }
+    #s2-txt span { display: inline-block; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="s2" data-width="1920" data-height="1080">
+    <!-- de trás para a frente: mundo, texto, atores e moldura. O ator passa NA FRENTE do texto. -->
+    <svg id="s2-bg" viewBox="0 0 1920 1080" data-layout-ignore><defs></defs></svg>
+    <div id="s2-halo" data-layout-ignore></div>
+    <div id="s2-txt" class="clip" data-start="0" data-duration="0.8" data-track-index="2"><span id="s2-w1">7</span> <span id="s2-w2">VIDAS</span></div>
+    <svg id="s2-lz" viewBox="0 0 1920 1080" data-layout-ignore><defs></defs></svg>
+    <svg id="s2-fg" viewBox="0 0 1920 1080" data-layout-ignore><defs></defs></svg>
+  </div>
+  <script>
+    (function () {
+      const { el, lin, lane, bush, ticks, stars, leaf, pill, rng } = Art;
+      const { makeCat, makeStar, makeHearts, makePuffs, telhas } = Filme;
+      const bg = document.getElementById("s2-bg");
+      const fg = document.getElementById("s2-fg");
+      const lz = document.getElementById("s2-lz");
+      const DUR = 0.8;
+      const ID = "s2";
+
+      /* 1. FUNDO: azul para lilás, com faixas de luz na diagonal */
+      el("rect", { width: 1920, height: 1080, fill: lin(bg, ID + "a", 0, 1080, 1920, 0, [[0, "#3346c0"], [0.35, "#605cd1"], [0.7, "#8362da"], [1, "#c88aef"]]) }, bg);
+      const farL = el("g", {}, bg);
+      const midL = el("g", {}, bg);
+      const nearL = el("g", {}, bg);
+      [[1500, 340, 2400, 220], [700, 120, 2400, 90], [1500, 760, 2400, 130]].forEach((f) => pill(farL, f[0], f[1], f[2], f[3], -24, "#ab73e2", 0.3));
+      stars(farL, 70, [0, 0, 1920, 760], ["#d8c8ff", "#8ff6ff", "#ffffff", "#ffe08a"], 12);
+      ticks(farL, 44, [0, 0, 1920, 700], { color: "#d8c8ff", len: 26, width: 6, angle: -24, opacity: 0.55 }, 4);
+      bush(farL, 900, 2000, 880, 110, "#4e49c0", 5);
+
+      /* 2. MEIO: bolhas em degraus até o telhado */
+      bush(midL, 1040, 2000, 950, 86, "#3a2fa8", 9);
+      bush(midL, 1200, 2000, 1000, 66, "#2a1f96", 13);
+
+      /* 3. CHÃO: telhas grandes, perto da câmera */
+      telhas(nearL, -60, 2000, 1000, 1140, 92, ["#2a1f96", "#1f1480", "#160d66"], "#8f7cf0", 15);
+
+      /* 4. ATOR */
+      const longe = makeStar(fg, fg, ID + "st", 22, { len: 200, seed: 8, luz: lz });
+      const coracoes = makeHearts(fg, fg, ID + "h", 7, 1380, 352, 80, 0.7);
+      const puffs = makePuffs(fg, 12, ["#c9b8ff", "#8f7cf0", "#fff"], 31);
+      const ator = el("g", {}, fg);
+      const gato = makeCat(ator, fg, ID + "cat");
+
+      /* 5. MOLDURA */
+      const fore = el("g", { style: "filter:blur(7px)" }, fg);
+      bush(fore, 1500, 2150, 1110, 150, "#0e074d", 53);
+      bush(fore, -240, 180, 1130, 120, "#0e074d", 51);
+      leaf(fore, 1960, 1000, 520, 120, -132, "#120a60", "#2c1fa0");
+
+      /* 6. PISTAS */
+      const zoom = lane([[0, 1], [DUR, 1.05, "power1.inOut"]]);
+      const SALTO = 0.6;
+      /* agacha (antecipação) e dispara para cima e para a direita */
+      const agacha = lane([[0, 0], [0.42, 0], [SALTO, 1, "power2.inOut"], [SALTO + 0.03, 0.7], [DUR, 0]]);
+      const voaY = lane([[0, 0], [SALTO, 0], [DUR, -1500, "power3.in"]]);
+      const voaX = lane([[0, 0], [SALTO, 0], [DUR, 620, "power3.in"]]);
+      const estica = lane([[0, 0], [SALTO, 0], [SALTO + 0.1, 1, "power2.out"]]);
+      const rebola = lane([[0, 0.25], [0.2, 1], [0.5, 1], [SALTO, 0]]);
+      const reflexoX = lane([[0, -0.7], [SALTO, 0.9, "none"]]);
+      const orelha = lane([[0, 0.7], [0.42, 0.9], [SALTO, -0.8, "power2.inOut"], [SALTO + 0.08, 1, "back.out(2)"]]);
+      const palp = lane([[0, -0.16], [0.42, -0.2], [SALTO, 0.1], [SALTO + 0.06, -0.3]]);
+      const pop = (i) => lane([[0.16 + i * 0.045, 0], [0.16 + i * 0.045 + 0.11, 1, "back.out(3)"]]);
+      const pops = [0, 1, 2, 3, 4, 5, 6].map(pop);
+
+      function render(t) {
+        const c = zoom(t);
+        const place = (g, k, cy) => g.setAttribute("transform", `translate(960 ${cy}) scale(${(1 + (c - 1) * k).toFixed(4)}) translate(-960 ${-cy})`);
+        place(farL, 0.25, 560);
+        place(midL, 0.55, 800);
+        place(nearL, 1, 1000);
+        place(ator, 1, 900);
+        place(fore, 1.9, 900);
+
+        longe.render(1810 - t * 60, 110 - t * 16, -158, 1, t, 0.8);
+        coracoes.g.setAttribute("opacity", 1);
+        pops.forEach((f, i) => coracoes.set(i, f(t) * (1 + 0.04 * Math.sin(t * 9 + i)), 0, 0));
+
+        const a = agacha(t);
+        const v = estica(t);
+        const reb = rebola(t) * Math.sin(t * 38);
+        const S = 2.5;
+        const x = 300 + reb * 12 + voaX(t);
+        const y = 736 + a * 58 + voaY(t);
+        const rot = -9 + reb * 1.6 - v * 42 + a * 3;
+        const BX = 300;
+        const BY = 1040;
+        const sobe = Math.max(0, -voaY(t));
+        const pes = (fx0, ly) => [fx0 + voaX(t) * 0.9, BY + ly - sobe * 0.92];
+        const p = {
+          x, y, s: S, rot, sx: 1 + a * 0.05 + v * 0.2, sy: 1 - a * 0.1 - v * 0.14,
+          head: -6 + reb * 1.4 + a * 7 - rot - 9, hs: 1.06, ear: orelha(t) + 0.05 * Math.sin(t * 29),
+          look: [0.78, -0.7], lid: palp(t), brow: -8 + a * 22,
+          /* o queixo bate: gato que vê passarinho */
+          boca: t > 0.22 && t < 0.46 ? 0.1 + 0.11 * Math.abs(Math.sin(t * 46)) : v * 0.34,
+          reflexo: [reflexoX(t), -0.5, 0.86 + 0.14 * Math.sin(t * 31)],
+          tail: { ang: -96, len: 340, curl: 40, wave: 26, phase: t * 15 },
+          feet: [pes(BX + 300, 0), pes(BX - 240, 0), pes(BX + 500, -10), pes(BX - 90, -8)],
+          dobras: [1, -1, 1, -1], pernas: [96, 100], garra: t > SALTO - 0.06,
+        };
+        gato.pose(p);
+        puffs.render(t, SALTO + 0.02, 520, 1036, 620);
+      }
+
+      /* 7. RELÓGIO */
+      const clock = { t: 0 };
+      const tl = gsap.timeline({ paused: true });
+      tl.to("#s2-halo", { opacity: 1, duration: 0.1, ease: "power2.out" }, 0.04);
+      tl.fromTo("#s2-w1", { opacity: 0, scale: 1.3, filter: "blur(8px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.13, ease: "power4.out" }, 0.05);
+      tl.fromTo("#s2-w2", { opacity: 0, scale: 1.08, filter: "blur(8px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.15, ease: "power4.out" }, 0.11);
+      tl.to(clock, { t: DUR, duration: DUR, ease: "none", onUpdate: () => render(clock.t) }, 0);
+      render(0);
+      window.__timelines["s2"] = tl;
+    })();
+  </script>
+</template>

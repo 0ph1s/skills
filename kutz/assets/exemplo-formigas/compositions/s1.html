@@ -1,0 +1,193 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #07012e; }
+    #s1-bg, #s1-fg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #s1-fg { z-index: 3; }
+    #s1-bg { z-index: 1; }
+    #s1-halo {
+      position: absolute; z-index: 2; left: 300px; top: 150px; width: 1320px; height: 340px; opacity: 0;
+      background: radial-gradient(closest-side, rgba(10, 1, 50, .92) 0%, rgba(10, 1, 50, .72) 45%, rgba(10, 1, 50, 0) 100%);
+    }
+    #s1-txt {
+      position: absolute; z-index: 2; left: 0; width: 1920px; top: 240px; text-align: center;
+      font-family: Montserrat; font-weight: 700; font-size: 128px; line-height: 160px; color: #fff; letter-spacing: -0.01em;
+    }
+    #s1-txt span { display: inline-block; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="s1" data-width="1920" data-height="1080">
+    <svg id="s1-bg" viewBox="0 0 1920 1080" data-layout-ignore></svg>
+    <div id="s1-halo" data-layout-ignore></div>
+    <div id="s1-txt" class="clip" data-start="0" data-duration="1.05" data-track-index="2"><span id="s1-w1">1</span> <span id="s1-w2">MIGALHA</span></div>
+    <svg id="s1-fg" viewBox="0 0 1920 1080" data-layout-ignore></svg>
+  </div>
+  <script>
+    (function () {
+      const { el, lin, rad, lane, bush, ticks, blade, glow, stars, pill, leaf, crumb, makeAnt, gaitFeet, rng } = Art;
+      const bg = document.getElementById("s1-bg");
+      const fg = document.getElementById("s1-fg");
+
+      /* céu noturno saturado: nunca preto, sempre azul-violeta */
+      el("rect", { width: 1920, height: 1080, fill: lin(bg, "s1a", 0, 0, 0, 800, [[0, "#06012c"], [0.42, "#23086a"], [0.74, "#6a1aa8"], [1, "#d13fc4"]]) }, bg);
+      const farL = el("g", {}, bg);
+      const midL = el("g", {}, bg);
+      const nearL = el("g", {}, bg);
+
+      stars(farL, 120, [0, 0, 1920, 560], ["#7a5be0", "#39d6ff", "#c9a8ff", "#2be0c0"], 3);
+      /* lua crescente com halo */
+      const moon = el("g", { transform: "translate(1540 170)" }, farL);
+      el("circle", { r: 240, fill: rad(bg, "s1m", 0, 0, 240, [[0, "#b28bff", 0.5], [1, "#b28bff", 0]]) }, moon);
+      el("circle", { r: 96, fill: "#fff" }, moon);
+      el("circle", { r: 94, cx: 32, cy: 24, fill: "#0c0340" }, moon);
+
+      /* colinas e hastes distantes */
+      bush(farL, -60, 1980, 610, 96, "#2a0f85", 5);
+      [[170, 640, 660, 90, 46], [420, 650, 560, -60, 34], [1300, 650, 620, 70, 40], [1740, 640, 720, -100, 58]].forEach((b, i) => blade(farL, b[0], b[1], b[2], b[3], b[4], "#3a15a5", "#7a55e8", "#5a2fd0"));
+      bush(farL, -60, 1980, 660, 74, "#3f0f9a", 7);
+
+      /* hastes do meio com luz lilás e riscos */
+      [[70, 760, 900, 150, 74], [1860, 760, 880, -130, 70], [560, 720, 520, 50, 30], [1460, 720, 500, -56, 28]].forEach((b) => blade(midL, b[0], b[1], b[2], b[3], b[4], "#1d0a70", "#b58cff", "#6a35e0"));
+      bush(midL, -60, 660, 720, 66, "#57129e", 9);
+      bush(midL, 1260, 1980, 720, 66, "#57129e", 13);
+      bush(midL, -60, 500, 748, 54, "#8a1aa8", 15);
+      bush(midL, 1420, 1980, 748, 54, "#8a1aa8", 17);
+      /* folhagem miúda sobre os arbustos */
+      [[190, 700], [320, 712], [1560, 706], [1700, 700], [120, 716], [1800, 714]].forEach((c, i) => {
+        for (let a = -3; a <= 3; a++) leaf(midL, c[0], c[1], 58, 11, -90 + a * 24, i % 2 ? "#2be0c0" : "#1c8fd8", i % 2 ? "#0e8f88" : "#0e4f98");
+      });
+
+      /* chão: morro com a borda iluminada pela migalha */
+      const groundY = 800;
+      const hill = "M -40 790 C 220 752, 420 770, 620 748 C 760 734, 860 744, 960 738 C 1080 732, 1200 752, 1340 746 C 1560 738, 1760 772, 1960 790 L 1960 1120 L -40 1120 Z";
+      const rimG = rad(bg, "s1r", 960, 734, 720, [[0, "#ffe07a"], [0.2, "#ff7ac8"], [0.55, "#6a24c8"], [1, "#3f1596"]]);
+      el("path", { d: hill, fill: rimG, transform: "translate(0,-7)" }, nearL);
+      el("path", { d: hill, fill: lin(bg, "s1g", 0, 730, 0, 1080, [[0, "#3a0d86"], [0.5, "#1f0763"], [1, "#0b0238"]]) }, nearL);
+      const pool = el("ellipse", { cx: 960, cy: 804, rx: 640, ry: 86, fill: rad(bg, "s1p2", 960, 804, 640, [[0, "#ffc34d", 0.85], [0.45, "#ff4fb0", 0.35], [1, "#ff4fb0", 0]]), style: "mix-blend-mode:screen" }, nearL);
+      ticks(nearL, 90, [20, 830, 1900, 1060], { color: "#6a24c8", len: 13, width: 5, angle: -8, opacity: 0.75 }, 21);
+      ticks(nearL, 34, [420, 790, 1500, 870], { color: "#ff9ad8", len: 9, width: 3.6, angle: -4, opacity: 0.8 }, 22);
+      const R0 = rng(31);
+      for (let i = 0; i < 16; i++) {
+        const x = 40 + R0() * 1840;
+        const y = 830 + R0() * 210;
+        const r = 8 + R0() * 18;
+        el("ellipse", { cx: x, cy: y + r * 0.5, rx: r * 1.5, ry: r * 0.4, fill: "#090230" }, nearL);
+        el("ellipse", { cx: x, cy: y, rx: r * 1.1, ry: r * 0.8, fill: "#4a1cb0" }, nearL);
+        el("ellipse", { cx: x - r * 0.25, cy: y - r * 0.28, rx: r * 0.45, ry: r * 0.22, fill: "#a884ff" }, nearL);
+      }
+      /* farelos */
+      const R1 = rng(42);
+      for (let i = 0; i < 16; i++) {
+        const a = R1() * 6.28;
+        const d = 80 + R1() * 170;
+        el("circle", { cx: 960 + Math.cos(a) * d * 1.3, cy: 800 + Math.sin(a) * d * 0.13, r: 2.5 + R1() * 4.5, fill: i % 3 ? "#ffcf4a" : "#c9620f" }, nearL);
+      }
+
+      /* ----- camada da frente ----- */
+      const actors = el("g", {}, fg);
+      const glowBack = glow(actors, fg, "s1gl", 960, 748, 70, {
+        bloom: "#ffb400",
+        rings: [[3.1, "#ff7a2e", 0.14], [2.3, "#ff9a2e", 0.2], [1.6, "#ffc14d", 0.3]],
+        core: 0,
+      });
+      glowBack.core.setAttribute("r", 0);
+      const crumbG = crumb(actors, 960, 776, 0.78);
+      const fireflies = el("g", {}, fg);
+      const ff = [[320, 330, 18, 1.9, 0], [1480, 420, 14, 2.4, 1.3], [760, 180, 10, 3.1, 2.1], [1130, 560, 9, 2.7, 0.7]].map((f, i) => {
+        const g = el("g", {}, fireflies);
+        el("ellipse", { cx: -24, cy: -22, rx: 12, ry: 24, fill: "#1fae9a", transform: "rotate(-24 -24 -22)" }, g);
+        el("ellipse", { cx: -12, cy: -12, rx: 22, ry: 11, fill: "#5a2fd0", transform: "rotate(-34 -12 -12)" }, g);
+        const gl = glow(g, fg, "s1ff" + i, 0, 0, f[2], { bloom: "#ffd24d", rings: [[2.1, "#fff", 0.16], [1.4, "#ffc42e", 0.55], [0.95, "#ffe16b", 1]], core: 0.5 });
+        return { g, f };
+      });
+
+      const fire = makeAnt(actors, fg, "s1-fire", "fogo");
+      const night = makeAnt(actors, fg, "s1-night", "noite");
+
+      /* moldura em primeiro plano, desfocada e quase preta-azulada */
+      const fore = el("g", {}, fg);
+      const foreBlur = el("g", { style: "filter:blur(5px)" }, fore);
+      bush(foreBlur, -200, 420, 1080, 130, "#0a0240", 51);
+      bush(foreBlur, 1560, 2120, 1060, 150, "#050128", 53);
+      leaf(foreBlur, 30, 1080, 520, 110, -62, "#110356", "#2a0e9a");
+      leaf(foreBlur, 1920, 1000, 560, 130, -128, "#070132", "#1a0a78");
+      leaf(foreBlur, 1990, 760, 400, 90, -160, "#0a0240", "#2a0e9a", "#8a5be0");
+      /* flor magenta com miolo laranja */
+      const flower = el("g", { transform: "translate(250 980)" }, fore);
+      for (let i = 0; i < 6; i++) leaf(flower, 0, 0, 150, 42, i * 60 + 8, i % 2 ? "#a12ec9" : "#c94ae0", "#6b1a9c");
+      for (let i = 0; i < 5; i++) pill(flower, Math.cos(i * 1.26) * 18, Math.sin(i * 1.26) * 18, 40, 15, i * 72, "#ff9a1f");
+      el("circle", { r: 13, fill: "#ffcf4a" }, flower);
+      leaf(fore, 90, 1090, 260, 44, -40, "#0d0350", "#2c0f9c");
+
+      const ground = 806;
+      const xF = lane([[0, 250], [0.56, 640, "power1.out"], [0.78, 628, "power2.inOut"], [0.92, 666, "back.out(2.2)"]]);
+      const xN = lane([[0, 1690], [0.62, 1296, "power1.out"], [0.82, 1306, "power2.inOut"], [0.96, 1262, "back.out(2.2)"]]);
+      const mF = lane([[0.62, 0.05], [0.8, 0.05], [0.9, 0.85, "back.out(2)"]]);
+      const mN = lane([[0.7, 0.05], [0.86, 0.05], [0.96, 0.9, "back.out(2)"]]);
+      const brF = lane([[0.55, 0], [0.7, 26, "back.out(3)"]]);
+      const brN = lane([[0.62, -2], [0.76, 26, "back.out(3)"]]);
+      const headF = lane([[0, 3], [0.55, 3], [0.68, -9, "back.out(2)"], [0.9, 6]]);
+      const headN = lane([[0, 2], [0.62, 2], [0.74, -11, "back.out(2)"], [0.96, 7]]);
+      const camS = lane([[0, 1], [1.05, 1.07, "power1.inOut"]]);
+
+      function render(t) {
+        /* câmera: leve avanço com paralaxe */
+        const c = camS(t);
+        const dx = -18 * t;
+        const place = (g, k, cy) => g.setAttribute("transform", `translate(${960 + dx * k} ${cy}) scale(${1 + (c - 1) * k}) translate(-960 ${-cy})`);
+        place(farL, 0.25, 620);
+        place(midL, 0.55, 700);
+        place(nearL, 1, 800);
+        place(actors, 1, 800);
+        place(fireflies, 1.25, 500);
+        place(fore, 1.9, 900);
+
+        /* a migalha respira luz */
+        const pulse = 1 + 0.05 * Math.sin(t * 13) + 0.03 * Math.sin(t * 29 + 1);
+        glowBack.g.setAttribute("transform", `translate(960 748) scale(${pulse.toFixed(3)})`);
+        pool.setAttribute("opacity", (0.8 + 0.2 * Math.sin(t * 13)).toFixed(3));
+
+        ff.forEach((o, i) => {
+          const f = o.f;
+          const x = f[0] + 60 * Math.sin(t * f[3] + f[4]) + t * 40 * (i % 2 ? -1 : 1);
+          const y = f[1] + 26 * Math.sin(t * f[3] * 1.7 + f[4]);
+          o.g.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+        });
+
+        /* formiga de fogo */
+        const s = 0.68;
+        const fx = xF(t);
+        const nx = xN(t);
+        const wob = (a, f, ph) => a * Math.sin(t * f + ph);
+        const pF = {
+          x: fx, x0: 250, y: 722 + wob(4, 26, 0) * (t < 0.56 ? 1 : 0.2), s, flip: 1,
+          rot: wob(1.4, 26, 0.6) + (t > 0.8 ? -3 : 0), gaster: wob(4, 13, 0) + (t > 0.8 ? 5 : -3), head: headF(t),
+          mand: mF(t) + (t > 0.9 ? wob(0.06, 60, 0) : 0), brow: brF(t), lid: 0.12 + brF(t) * 0.012,
+          look: [0.9, t > 0.55 ? 0 : 0.3],
+          a1: -48 + wob(9, 15, 0), a2: 6 + wob(16, 21, 0.4), a1f: -72 + wob(9, 17, 2), a2f: -12 + wob(14, 19, 1),
+          ground, shadow: "#0a0238", rimX: 5, rimY: -5,
+        };
+        pF.feet = gaitFeet(fire, pF, fx - 250, ground);
+        fire.pose(pF);
+
+        const pN = {
+          x: nx, x0: 1690, y: 722 + wob(4, 24, 2) * (t < 0.62 ? 1 : 0.2), s, flip: -1,
+          rot: wob(1.4, 24, 2.6) + (t > 0.86 ? -3 : 0), gaster: wob(4, 12, 1) + (t > 0.86 ? 5 : -3), head: headN(t),
+          mand: mN(t) + (t > 0.96 ? wob(0.05, 66, 1) : 0), brow: brN(t), lid: 0.12 + brN(t) * 0.012,
+          look: [0.9, t > 0.62 ? 0 : 0.3],
+          a1: -52 + wob(8, 14, 3), a2: 2 + wob(15, 20, 1), a1f: -76 + wob(9, 16, 4), a2f: -16 + wob(13, 18, 2),
+          ground, shadow: "#0a0238", rimX: 5, rimY: -5,
+        };
+        pN.feet = gaitFeet(night, pN, 1690 - nx, ground);
+        night.pose(pN);
+      }
+
+      const clock = { t: 0 };
+      const tl = gsap.timeline({ paused: true });
+      tl.to("#s1-halo", { opacity: 1, duration: 0.1, ease: "power2.out" }, 0.1);
+      tl.fromTo("#s1-w1", { opacity: 0, scale: 1.25, filter: "blur(8px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.13, ease: "power4.out" }, 0.12);
+      tl.fromTo("#s1-w2", { opacity: 0, scale: 1.08, filter: "blur(8px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.15, ease: "power4.out" }, 0.2);
+      tl.to(clock, { t: 1.05, duration: 1.05, ease: "none", onUpdate: () => render(clock.t) }, 0);
+      render(0);
+      window.__timelines["s1"] = tl;
+    })();
+  </script>
+</template>

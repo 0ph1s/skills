@@ -1,0 +1,199 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #1a0547; }
+    #s3-bg, #s3-fg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #s3-bg { z-index: 1; }
+    #s3-fg { z-index: 3; }
+    #s3-cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 2; }
+    #s3-halo {
+      position: absolute; left: 220px; top: 40px; width: 1480px; height: 420px; opacity: 0;
+      background: radial-gradient(closest-side, rgba(6, 50, 60, .95) 0%, rgba(6, 50, 60, .8) 50%, rgba(6, 50, 60, 0) 100%);
+    }
+    #s3-txt {
+      position: absolute; left: 0; width: 1920px; top: 170px; text-align: center;
+      font-family: Montserrat; font-weight: 700; font-size: 150px; line-height: 170px; color: #fff; letter-spacing: -0.01em;
+    }
+    #s3-txt span { display: inline-block; opacity: 0; }
+    #s3-flash { position: absolute; inset: 0; z-index: 5; background: #fff; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="s3" data-width="1920" data-height="1080">
+    <svg id="s3-bg" viewBox="0 0 1920 1080" data-layout-ignore><defs></defs></svg>
+    <div id="s3-cam" data-layout-ignore>
+      <div id="s3-halo" data-layout-ignore></div>
+      <div id="s3-txt" class="clip" data-start="0" data-duration="1.4" data-track-index="2"><span id="s3-w1">0</span> <span id="s3-w2">CHANCE</span></div>
+    </div>
+    <svg id="s3-fg" viewBox="0 0 1920 1080" data-layout-ignore><defs></defs></svg>
+    <div id="s3-flash" data-layout-ignore></div>
+  </div>
+  <script>
+    (function () {
+      const { el, lin, rad, lane, bush, ticks, blade, rng, leaf, star4, impacts, shake } = Art;
+      const { makeOctopus, makeClam, pearl, coral, bubbles } = Polvo;
+      const bg = document.getElementById("s3-bg");
+      const fg = document.getElementById("s3-fg");
+      const DUR = 1.4;
+      const T1 = 0.4;
+      const T2 = 0.8;
+      const CX = 1130;
+      const CY = 700;
+
+      /* pântano ácido: amarelo elétrico no choque, verde, petróleo e índigo nas bordas */
+      const sky = el("g", {}, bg);
+      el("rect", { x: -400, y: -400, width: 2720, height: 1880, fill: rad(bg, "s3a", CX, CY, 1320, [[0, "#fffbc4"], [0.14, "#f7ed31"], [0.32, "#96c109"], [0.52, "#0c7666"], [0.76, "#143a78"], [1, "#1a0547"]]) }, sky);
+      const rays = el("g", { "stroke-linecap": "round", fill: "none" }, sky);
+      const RR = rng(4);
+      for (let i = 0; i < 80; i++) {
+        const a = (i / 80) * 6.283 + (RR() - 0.5) * 0.08;
+        const r0 = 240 + RR() * 260;
+        const r1 = r0 + 120 + RR() * 720;
+        const c = ["#fffbc4", "#f7ed31", "#baffef", "#d8ff6b"][i % 4];
+        el("line", { x1: Math.cos(a) * r0, y1: Math.sin(a) * r0, x2: Math.cos(a) * r1, y2: Math.sin(a) * r1, stroke: c, "stroke-width": 2.5 + RR() * 4, opacity: 0.65 }, rays);
+        el("circle", { cx: Math.cos(a) * r1, cy: Math.sin(a) * r1, r: 3.5 + RR() * 5, fill: c, stroke: "none", opacity: 0.9 }, rays);
+      }
+      const hills = el("g", {}, bg);
+      bush(hills, -200, 2120, 760, 110, "#0c7666", 2);
+      [[120, 840, 760, 90, 58], [340, 840, 520, -46, 30], [1720, 840, 700, -70, 50]].forEach((b) => blade(hills, b[0], b[1], b[2], b[3], b[4], "#084a54", "#d8ff6b", "#0c7666"));
+      bush(hills, -200, 720, 820, 86, "#0a4a60", 3);
+      bush(hills, 1240, 2120, 830, 86, "#0a4a60", 5);
+      coral(hills, 640, 850, 80, -92, 4, "#ff7a2e", 11, "#ffd28a");
+      coral(hills, 240, 860, 90, -84, 4, "#c9186a", 12, "#ff9acb");
+
+      const chao = el("g", {}, bg);
+      const gp = "M -200 880 C 300 846, 620 872, 960 862 C 1300 852, 1640 876, 2120 880 L 2120 1300 L -200 1300 Z";
+      el("path", { d: gp, fill: rad(bg, "s3r", CX, 860, 1000, [[0, "#fffbc4"], [0.3, "#d8ff6b"], [0.7, "#0c9a8a"], [1, "#143a78"]]), transform: "translate(0,-9)" }, chao);
+      el("path", { d: gp, fill: lin(bg, "s3g", 0, 860, 0, 1080, [[0, "#0a4a60"], [0.55, "#0b2a60"], [1, "#0b0238"]]) }, chao);
+      ticks(chao, 80, [0, 900, 1920, 1070], { color: "#0c9a8a", len: 15, width: 5.5, angle: -6, opacity: 0.75 }, 31);
+      ticks(chao, 36, [500, 874, 1820, 930], { color: "#fffbc4", len: 10, width: 4, angle: -3, opacity: 0.85 }, 32);
+
+      const fxBack = el("g", {}, fg);
+      const atores = el("g", {}, fg);
+      el("ellipse", { cx: 1410, cy: 906, rx: 460, ry: 38, fill: "#07153f" }, atores);
+      const sombraP = el("ellipse", { cx: 430, cy: 930, rx: 240, ry: 26, fill: "#07153f" }, atores);
+      const concha = makeClam(atores, fg, "s3-c");
+      const per = pearl(concha.slot, fg, "s3-pi", 72);
+      const tinta = el("g", {}, atores);
+      const polvo = makeOctopus(atores, fg, "s3-p");
+      const perOut = pearl(atores, fg, "s3-po", 66);
+      const fxTop = el("g", {}, fg);
+      const imp = impacts(fxTop, [T1, T2], [[1060, 760], [1060, 760]], { cores: ["#ff4fb0", "#fff36b", "#fff"], faiscas: ["#fff", "#fff36b", "#ff9cf0", "#7df0ff", "#ff7a2e"] });
+
+      /* tinta: bolhas planas em três tons, crescendo da barriga do polvo até cobrir a tela */
+            const RI = rng(91);
+      const nuvem = [];
+      ["#2a15a8", "#150a70", "#08023a"].forEach((cor, camada) => {
+        const g = el("g", { fill: cor }, tinta);
+        for (let i = 0; i < 46; i++) {
+          nuvem.push({ n: el("circle", { r: 0 }, g), a: (i / 46) * 6.283 + RI() * 0.4, d: 140 + RI() * 1500, r: 130 + RI() * 190, atraso: camada * 0.05 + RI() * 0.05 });
+        }
+      });
+      const fore = el("g", { style: "filter:blur(7px)" }, fg);
+      bush(fore, -260, 300, 1130, 150, "#07153f", 41);
+      bush(fore, 1640, 2180, 1120, 170, "#050b30", 43);
+      leaf(fore, 1960, 1090, 520, 124, -138, "#07153f", "#0c7666", "#d8ff6b");
+
+      const open = lane([[0, 36], [0.16, 36], [0.3, 46, "power2.out"], [T1 - 0.02, 46], [T1, 2, "power4.in"], [T1 + 0.04, 6], [T1 + 0.12, 3], [T2 - 0.05, 3], [T2 - 0.02, 12, "power2.out"], [T2 + 0.08, 3], [1.4, 3]]);
+      const browC = lane([[0.12, 0], [0.2, -30, "back.out(3)"]]);
+      const pegou = 0.16;
+      const puxa = lane([[pegou, 0], [T1 - 0.1, 1, "power2.inOut"]]);
+      const tug = lane([[T1, 0], [T1 + 0.1, 1, "power4.out"], [T2 - 0.06, 1.16, "power1.inOut"], [T2, 1.34, "power2.in"], [T2 + 0.08, -0.5, "expo.out"], [1.4, -0.7]]);
+      const ink = lane([[T2 + 0.02, 0], [1.38, 1, "power2.in"]]);
+      const zoomL = lane([[0, 1], [T1, 1.05, "power4.out"], [T2, 1.09], [1.4, 1.14]]);
+      const reach = lane([[0, 0.5], [pegou, 1, "power2.out"]]);
+      const solta = lane([[T2 - 0.02, 1], [T2 + 0.06, 0, "power2.in"]]);
+
+      const armas = (t) => {
+        const w = (a, f, ph) => a * Math.sin(t * f + ph);
+        return [
+          { ang: 200, len: 330, curl: 70, wave: 22, phase: t * 8 },
+          { ang: 150, len: 360, curl: -80, wave: 22, phase: t * 9 },
+          { ang: 100, len: 340, curl: 70, wave: 22, phase: t * 8.6 },
+          { ang: 40, len: 400, curl: 70, wave: 22, phase: t * 7.6 },
+          { ang: 230, len: 300, curl: -70, wave: 22, phase: t * 9.4 },
+          { ang: 130, len: 340, curl: 70, wave: 22, phase: t * 8.2 },
+          { ang: 60, len: 300, curl: 70, wave: 22, phase: t * 7.2 },
+        ];
+      };
+
+      function render(t) {
+        const s = shake([T1, T2], [26, 34], t);
+        const z = zoomL(t);
+        const camT = `translate(${(s.x + 800).toFixed(2)} ${(s.y + 640).toFixed(2)}) scale(${z.toFixed(4)}) translate(-800 -640)`;
+        const para = (k) => `translate(${(s.x * k + 800).toFixed(2)} ${(s.y * k + 640).toFixed(2)}) scale(${(1 + (z - 1) * k).toFixed(4)}) translate(-800 -640)`;
+        sky.setAttribute("transform", para(0.3));
+        rays.setAttribute("transform", `translate(${CX} ${CY}) rotate(${(t * 14).toFixed(2)}) scale(${(1 + s.pulse * 0.1 + t * 0.12).toFixed(3)})`);
+        hills.setAttribute("transform", para(0.6));
+        chao.setAttribute("transform", camT);
+        atores.setAttribute("transform", camT);
+        fxBack.setAttribute("transform", camT);
+        fxTop.setAttribute("transform", camT);
+        fore.setAttribute("transform", para(1.7));
+        document.getElementById("s3-cam").style.transform = `translate(${(s.x * 0.55).toFixed(2)}px,${(s.y * 0.55).toFixed(2)}px)`;
+
+        const w = (a, f, ph) => a * Math.sin(t * f + ph);
+        const o = open(t);
+        const C = { x: 1760, y: 856, s: 1.42, open: o, brow: browC(t), lid: t > 0.14 ? 0.42 : 0.2, rot: t > T1 && t < T2 ? w(1.2, 44, 0) : 0 };
+        concha.pose(C);
+
+        /* ponto da pérola dentro da concha */
+        const dentro = [-300, -44];
+        const pPearl = concha.point(C, dentro[0], dentro[1]);
+        const tiraou = t >= pegou + 0.02;
+        per.g.setAttribute("opacity", tiraou ? 0 : 1);
+        per.g.setAttribute("transform", `translate(${dentro[0]} ${dentro[1]})`);
+
+        /* polvo: puxado para a direita durante o cabo de guerra; depois é arremessado para trás */
+        const tg = tug(t);
+        const foge = t > T2 ? gsap.parseEase("power2.in")(Math.min(1, (t - T2) / 0.42)) : 0;
+        const px = 440 + 150 * tg + w(6, 22, 0) - foge * 1000;
+        const py = 760 + w(6, 18, 1) - foge * 760;
+        const p = {
+          x: px, y: py, s: 1.14, sx: 1 + Math.max(0, tg) * 0.12, sy: 1 - Math.max(0, tg) * 0.08, rot: 8 + 18 * Math.max(0, tg) - foge * 60,
+          lid: t > T1 ? -0.1 : 0.2, brow: t > T1 ? -18 : 12, look: [1, t > T2 ? -0.5 : 0], boca: t > T1 ? 1.2 : -0.4, arms: armas(t),
+        };
+
+        /* braço que busca: alcança a pérola e volta com ela; depois morde a ponta e arranca */
+        const k = puxa(t);
+        const mao = [pPearl[0] + (px + 196 - pPearl[0]) * k, pPearl[1] + (py + 118 - pPearl[1]) * k];
+        /* braço preso (índice 3 de trás fica na concha) */
+        const lip = concha.point(C, -360, -2);
+        const sol = solta(t);
+        const preso = { ang: 16, len: 600, curl: -30, wave: 14, phase: t * 18, target: lip, pull: t > T1 - 0.02 ? sol : 0, w: 22 * 1.14 };
+        if (t < T1 - 0.02) { preso.ang = 20; preso.len = 330; preso.curl = 50; preso.pull = 0; preso.wave = 20; }
+        p.arms = armas(t).slice(0, 3).concat([preso]).concat(armas(t).slice(3, 6));
+        /* braço 7 (da frente) leva a pérola */
+        p.arms.push({ ang: 30, len: 860 - 460 * k, curl: -52, wave: 34, phase: t * 12, target: mao, pull: 1, w: 28 * 1.14 });
+        polvo.pose(p);
+        sombraP.setAttribute("cx", (px - 10).toFixed(1));
+
+        perOut.g.setAttribute("opacity", tiraou ? 1 : 0);
+        perOut.g.setAttribute("transform", `translate(${mao[0].toFixed(1)} ${mao[1].toFixed(1)})`);
+        perOut.gl.g.setAttribute("transform", `scale(${(1 + 0.06 * Math.sin(t * 20)).toFixed(3)})`);
+
+        imp.render(t);
+        fore.setAttribute("opacity", Math.max(0, 1 - (ink(t) - 0.5) * 2.5).toFixed(3));
+
+        /* tinta */
+        const q = ink(t);
+        nuvem.forEach((N) => {
+          const v = Math.max(0, Math.min(1, q - N.atraso) / (1 - N.atraso));
+          if (v <= 0) { N.n.setAttribute("r", 0); return; }
+          const e = 1 - Math.pow(1 - v, 2);
+          N.n.setAttribute("cx", (620 + Math.cos(N.a) * N.d * e).toFixed(1));
+          N.n.setAttribute("cy", (790 + Math.sin(N.a) * N.d * 0.72 * e).toFixed(1));
+          N.n.setAttribute("r", (N.r * (0.28 + v * 1.7)).toFixed(1));
+        });
+      }
+
+      const clock = { t: 0 };
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#s3-flash", { opacity: 1 }, { opacity: 0, duration: 0.1, ease: "power2.out", immediateRender: false }, T1);
+      tl.fromTo("#s3-flash", { opacity: 0.55 }, { opacity: 0, duration: 0.08, ease: "power2.out", immediateRender: false }, T2);
+      tl.to("#s3-halo", { opacity: 1, duration: 0.05, ease: "power2.out" }, T1);
+      tl.fromTo("#s3-w1", { opacity: 0, scale: 1.6, filter: "blur(10px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.13, ease: "expo.out" }, T1);
+      tl.fromTo("#s3-w2", { opacity: 0, scale: 1.14, filter: "blur(10px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.15, ease: "expo.out" }, T1 + 0.033);
+      tl.to(clock, { t: DUR, duration: DUR, ease: "none", onUpdate: () => render(clock.t) }, 0);
+      render(0);
+      window.__timelines["s3"] = tl;
+    })();
+  </script>
+</template>

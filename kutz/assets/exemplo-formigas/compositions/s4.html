@@ -1,0 +1,261 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #04161c; }
+    #s4-art { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+  </style>
+  <div id="root" data-composition-id="s4" data-width="1920" data-height="1080">
+    <svg id="s4-art" viewBox="0 0 1920 1080" data-layout-ignore></svg>
+  </div>
+  <script>
+    (function () {
+      const { el, lin, rad, lane, ticks, pill, makeAnt, rng, star4, bush, leaf, crumb, glow } = Art;
+      const svg = document.getElementById("s4-art");
+      const SUNX = 960;
+      const SUNY = 290;
+      const CIRC = { x: 960, y: 590, r: 650 };
+
+      /* fundo: verde-petróleo profundo, com ornamento geométrico fino */
+      el("rect", { width: 1920, height: 1080, fill: "#04161c" }, svg);
+      const cam = el("g", {}, svg);
+      const orn = el("g", {}, cam);
+      el("rect", { x: -100, y: -100, width: 2120, height: 1280, fill: rad(svg, "s4a", 960, 300, 1200, [[0, "#0d4a44"], [0.5, "#072a30"], [1, "#03121a"]]) }, orn);
+      function star7(x, y, r, fill) {
+        let d = "";
+        for (let i = 0; i < 14; i++) {
+          const a = (i / 14) * 6.283 - 1.571;
+          const q = i % 2 ? r * 0.46 : r;
+          d += `${i ? "L" : "M"} ${(x + Math.cos(a) * q).toFixed(1)} ${(y + Math.sin(a) * q).toFixed(1)} `;
+        }
+        el("path", { d: d + "Z", fill }, orn);
+      }
+      star7(124, 214, 92, "#2c4a10");
+      star7(1796, 214, 92, "#2c4a10");
+      [[60, 560], [1860, 560], [120, 880], [1800, 880]].forEach((p) => star7(p[0], p[1], 34, "#1a3a14"));
+      const RS = rng(8);
+      for (let i = 0; i < 40; i++) {
+        const x = RS() < 0.5 ? RS() * 300 : 1620 + RS() * 300;
+        const y = RS() * 1080;
+        el("circle", { cx: x, cy: y, r: 1.5 + RS() * 2.6, fill: i % 2 ? "#4fa88f" : "#a9b73a" }, orn);
+      }
+      /* anéis do portal */
+      el("circle", { cx: CIRC.x, cy: CIRC.y, r: CIRC.r + 38, fill: "none", stroke: "#0a4a4a", "stroke-width": 6 }, orn);
+      el("circle", { cx: CIRC.x, cy: CIRC.y, r: CIRC.r + 20, fill: "none", stroke: "#0a4a4a", "stroke-width": 26 }, orn);
+      el("circle", { cx: CIRC.x, cy: CIRC.y, r: CIRC.r + 7, fill: "none", stroke: "#5a8a10", "stroke-width": 14 }, orn);
+      for (let i = 0; i < 72; i++) {
+        const a = (i / 72) * 6.283;
+        const r0 = CIRC.r + 48;
+        const r1 = r0 + (i % 6 === 0 ? 26 : 12);
+        el("line", { x1: CIRC.x + Math.cos(a) * r0, y1: CIRC.y + Math.sin(a) * r0, x2: CIRC.x + Math.cos(a) * r1, y2: CIRC.y + Math.sin(a) * r1, stroke: "#d9c81f", "stroke-width": i % 6 === 0 ? 5 : 3, "stroke-linecap": "round" }, orn);
+      }
+
+      /* mundo dentro do círculo */
+      const cp = el("clipPath", { id: "s4-cp" }, svg.querySelector("defs") || el("defs", {}, svg));
+      el("circle", { cx: CIRC.x, cy: CIRC.y, r: CIRC.r }, cp);
+      const inside = el("g", { "clip-path": "url(#s4-cp)" }, cam);
+      el("rect", { x: 200, y: -80, width: 1520, height: 1400, fill: rad(svg, "s4b", SUNX, SUNY, 860, [[0, "#fffde0"], [0.26, "#fff59a"], [0.62, "#ffe04a"], [1, "#ffae1a"]]) }, inside);
+
+      /* raios de luz em cunhas chapadas */
+      const rays = el("g", { transform: `translate(${SUNX} ${SUNY})` }, inside);
+      for (let i = 0; i < 18; i++) {
+        const a = (i / 18) * 6.283;
+        const w = 0.075 + (i % 3) * 0.018;
+        el("path", { d: `M 0 0 L ${Math.cos(a - w) * 1300} ${Math.sin(a - w) * 1300} L ${Math.cos(a + w) * 1300} ${Math.sin(a + w) * 1300} Z`, fill: "#fffbc4", opacity: 0.42 }, rays);
+      }
+
+      /* sol: núcleo branco + anéis chapados + arcos entrelaçados */
+      const sunArcs = el("g", { transform: `translate(${SUNX} ${SUNY})`, fill: "none", stroke: "#ffc81f", "stroke-width": 15, opacity: 0.8 }, inside);
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * 6.283;
+        el("circle", { cx: Math.cos(a) * 170, cy: Math.sin(a) * 170, r: 130 }, sunArcs);
+      }
+      const sunG = el("g", { transform: `translate(${SUNX} ${SUNY})` }, inside);
+      el("circle", { r: 300, fill: rad(svg, "s4s", 0, 0, 300, [[0, "#fff36b", 0.95], [0.6, "#fff36b", 0.42], [1, "#fff36b", 0]]) }, sunG);
+      el("circle", { r: 182, fill: "#ffc81f" }, sunG);
+      el("circle", { r: 158, fill: "#ffec33" }, sunG);
+      el("circle", { r: 104, fill: "#fff" }, sunG);
+
+      /* galhos secos */
+      const twigs = el("g", { fill: "none", stroke: "#b08f2e", "stroke-width": 11, "stroke-linecap": "round", "stroke-linejoin": "round" }, inside);
+      [
+        "M 330 590 C 400 560 430 520 470 450 C 510 480 560 470 610 455 M 470 450 L 520 410 M 420 500 L 370 450 M 540 465 L 556 510",
+        "M 350 700 C 430 660 500 680 560 650 M 470 668 L 520 708 M 500 662 L 560 610 M 410 678 L 395 640",
+        "M 1590 590 C 1520 560 1490 520 1450 450 C 1410 480 1360 470 1310 455 M 1450 450 L 1400 410 M 1500 500 L 1550 450 M 1380 465 L 1364 510",
+        "M 1570 700 C 1490 660 1420 680 1360 650 M 1450 668 L 1400 708 M 1420 662 L 1360 610 M 1510 678 L 1525 640",
+      ].forEach((d) => el("path", { d }, twigs));
+
+      /* nuvens em degraus: amarelo, âmbar, ferrugem e marrom-vinho */
+      const clouds = el("g", {}, inside);
+      const layer = (list, fill) => {
+        const g = el("g", { fill }, clouds);
+        list.forEach((c) => el("circle", { cx: c[0], cy: c[1], r: c[2] }, g));
+        return g;
+      };
+      layer([[300, 640, 80], [410, 730, 70], [500, 800, 76], [600, 860, 62], [700, 930, 50], [240, 780, 130], [1620, 640, 80], [1510, 730, 70], [1420, 800, 76], [1320, 860, 62], [1220, 930, 50], [1680, 780, 130], [300, 900, 220], [1620, 900, 220]], "#ffb81c");
+      layer([[290, 700, 86], [380, 790, 74], [470, 860, 72], [560, 930, 60], [640, 980, 50], [230, 860, 130], [1630, 700, 86], [1540, 790, 74], [1450, 860, 72], [1360, 930, 60], [1280, 980, 50], [1690, 860, 130], [300, 1010, 220], [1620, 1010, 220]], "#a0490c");
+      layer([[270, 820, 78], [360, 890, 68], [450, 950, 62], [540, 1000, 56], [220, 960, 130], [1650, 820, 78], [1560, 890, 68], [1470, 950, 62], [1380, 1000, 56], [1700, 960, 130]], "#6e1f06");
+      /* marquinhas nas nuvens */
+      ticks(clouds, 40, [260, 720, 640, 1000], { color: "#ffb81c", len: 12, width: 5, angle: -20, opacity: 0.55 }, 5);
+      ticks(clouds, 40, [1280, 720, 1660, 1000], { color: "#ffb81c", len: 12, width: 5, angle: 20, opacity: 0.55 }, 6);
+
+      /* morrinho */
+      const ground = 880;
+      const moundP = "M 200 1080 L 200 980 C 480 930, 640 882, 820 872 C 980 862, 1120 880, 1260 918 C 1420 958, 1600 980, 1720 990 L 1720 1080 Z";
+      el("path", { d: moundP, fill: "#ffcf4a", transform: "translate(0,-7)" }, inside);
+      el("path", { d: moundP, fill: lin(svg, "s4m", 0, 860, 0, 1080, [[0, "#8c2d0a"], [0.5, "#6e1f06"], [1, "#4a1205"]]) }, inside);
+      layer([[330, 1090, 90], [460, 1110, 70], [1500, 1100, 90], [1370, 1120, 70]], "#4a1205");
+      ticks(inside, 40, [560, 900, 1340, 1060], { color: "#b8541a", len: 13, width: 5, angle: -6, opacity: 0.8 }, 9);
+
+      /* tufos e pedrinhas no morro: detalhe em primeiro plano médio */
+      const tuft = (x, y, h, col) => {
+        const tg = el("g", { fill: col }, inside);
+        [-26, -13, 0, 12, 24].forEach((a, i) => leaf(tg, x + i * 5 - 10, y, h * (i % 2 ? 0.75 : 1), 7, -90 + a, col));
+      };
+      [[640, 918, 54], [1290, 934, 46], [560, 950, 72], [1400, 968, 66], [1180, 900, 34], [720, 900, 30]].forEach((q) => tuft(q[0], q[1], q[2], "#4a1205"));
+      [[960, 960, 20], [1200, 1000, 26], [760, 1000, 22], [1090, 1040, 16], [620, 1030, 18]].forEach((q) => {
+        el("ellipse", { cx: q[0], cy: q[1] + q[2] * 0.5, rx: q[2] * 1.4, ry: q[2] * 0.38, fill: "#3c0d04" }, inside);
+        el("ellipse", { cx: q[0], cy: q[1], rx: q[2] * 1.1, ry: q[2] * 0.78, fill: "#8c2d0a" }, inside);
+        el("ellipse", { cx: q[0], cy: q[1] - q[2] * 0.3, rx: q[2] * 0.55, ry: q[2] * 0.22, fill: "#ffcf4a" }, inside);
+      });
+
+      /* atores */
+      const crumbGlow = glow(inside, svg, "s4cg", 0, 0, 44, { bloom: "#fff36b", rings: [[1.9, "#ffb81c", 0.4], [1.3, "#fff36b", 0.5]], core: 0 });
+      crumbGlow.core.setAttribute("r", 0);
+      const flyerBehind = el("g", {}, inside);
+      const flyer = makeAnt(flyerBehind, svg, "s4-night", "noiteSombra");
+      const winner = makeAnt(inside, svg, "s4-fire", "fogoSombra");
+      const cr = crumb(inside, 0, 0, 0.42);
+      const pingG = el("g", { opacity: 0 }, inside);
+      const pingRing = el("circle", { r: 10, fill: "none", stroke: "#ff7a12", "stroke-width": 6 }, pingG);
+      const pingBloom = el("circle", { r: 150, fill: rad(svg, "s4pb", 0, 0, 150, [[0, "#fff", 0.95], [0.4, "#fff", 0.35], [1, "#fff", 0]]) }, pingG);
+      const pingBack = star4(pingG, 0, 0, 150, "#ff6a12");
+      const pingS = star4(pingG, 0, 0, 100, "#fff");
+      const pingS2 = star4(pingG, 0, 0, 62, "#ff9a1f");
+      pingS2.setAttribute("transform", "rotate(45)");
+      const fleck = [];
+      const RF = rng(14);
+      for (let i = 0; i < 12; i++) {
+        const n = el("rect", { x: -9, y: -3, width: 18, height: 6, rx: 3, fill: i % 2 ? "#fff" : "#ff8a12" }, inside);
+        fleck.push({ n, a: (i / 12) * 6.283 + RF() * 0.3, v: 200 + RF() * 260 });
+      }
+      /* partículas de poeira dourada descendo */
+      const motes = [];
+      const RM = rng(19);
+      for (let i = 0; i < 26; i++) {
+        const n = el("circle", { r: 2 + RM() * 4.5, fill: i % 3 ? "#fffbc4" : "#ff9a1f" }, inside);
+        motes.push({ n, x: 330 + RM() * 1260, y: 500 + RM() * 420, v: 30 + RM() * 70, p: RM() * 6 });
+      }
+      /* primeiro plano: folhas pretas-azuladas desfocadas sobre o círculo */
+      const fore = el("g", { style: "filter:blur(6px)" }, svg);
+      bush(fore, -180, 330, 1130, 150, "#020d12", 3);
+      bush(fore, 1590, 2110, 1130, 150, "#020d12", 4);
+      leaf(fore, 40, 1100, 500, 120, -50, "#04161c", "#0d4a44", "#5a8a10");
+      leaf(fore, 1880, 1100, 500, 120, -130, "#04161c", "#0d4a44", "#5a8a10");
+
+      const flyT = lane([[0, 0], [0.74, 1, "power2.out"]]);
+      const PING = 0.74;
+      const PX = 1330;
+      const PY = 250;
+      const headW = lane([[0, -26], [0.14, -10], [0.26, 34, "power2.inOut"], [0.34, 34], [0.54, -24, "back.out(1.7)"], [1, -18, "power1.out"]]);
+      const rotW = lane([[0, -32], [0.2, -8, "power2.inOut"], [0.34, -2], [0.54, -22, "back.out(1.6)"], [1, -19]]);
+      const yW = lane([[0, 745], [0.2, 775], [0.34, 790], [0.54, 745, "back.out(1.7)"], [1, 752]]);
+      const mandW = lane([[0, 1.2], [0.26, 0.9], [0.34, 0.12, "power4.out"], [1, 0.12]]);
+      const crumbLift = lane([[0, 0], [0.34, 0], [0.35, 1]]);
+      const zoom = lane([[0, 1.08], [1, 1, "power2.out"]]);
+
+      function render(t) {
+        const z = zoom(t);
+        const kick = t > PING ? 4 * Math.exp(-(t - PING) * 12) * Math.sin((t - PING) * 70) : 0;
+        cam.setAttribute("transform", `translate(960 540) scale(${z.toFixed(4)}) translate(-960 ${(-540 + kick).toFixed(2)})`);
+        fore.setAttribute("transform", `translate(960 540) scale(${(1 + (z - 1) * 1.9).toFixed(4)}) translate(-960 -540)`);
+
+        rays.setAttribute("transform", `translate(${SUNX} ${SUNY}) rotate(${(t * 7).toFixed(2)})`);
+        sunArcs.setAttribute("transform", `translate(${SUNX} ${SUNY}) rotate(${(-t * 14).toFixed(2)})`);
+        const sp = 1 + 0.018 * Math.sin(t * 16);
+        sunG.setAttribute("transform", `translate(${SUNX} ${SUNY}) scale(${sp.toFixed(4)})`);
+
+        /* vencedora */
+        const w = (a, f, p) => a * Math.sin(t * f + p);
+        const s = 0.88;
+        const wx = 830;
+        const pW = {
+          x: wx, y: yW(t) + w(1.5, 18, 0), s, flip: 1, rot: rotW(t), gaster: 8 + w(3, 14, 0), head: headW(t), mand: mandW(t) + w(0.02, 40, 0),
+          brow: t < 0.5 ? 26 : 8, lid: t < 0.5 ? 0.34 : 0.14, look: t < 0.24 || t > 0.5 ? [0.6, -0.9] : [0.9, 0.7],
+          a1: -86 + w(8, 15, 0), a2: -116 + w(12, 19, 1), a1f: -110 + w(8, 13, 2), a2f: -140 + w(12, 17, 3),
+          ground: ground - 6, shadow: "#3c0d04", shadowOp: 0.8, rimX: 5, rimY: -5,
+        };
+        pW.feet = [
+          [wx + 172, ground - 12],
+          [wx + 30, ground - 6],
+          [wx - 170, ground + 8],
+          [wx + 224, ground - 20],
+          [wx + 84, ground - 14],
+          [wx - 118, ground - 2],
+        ];
+        winner.pose(pW);
+
+        /* migalha: no chão, depois presa nas mandíbulas */
+        const held = crumbLift(t);
+        const tip = winner.headPoint(pW, 300, 24);
+        const cx = held ? tip[0] + 8 : 1108;
+        const cy = held ? tip[1] + 4 : ground + 6;
+        const pop = t > 0.34 ? 1 + 0.5 * Math.exp(-(t - 0.34) * 16) : 1;
+        cr.setAttribute("transform", `translate(${cx.toFixed(1)} ${cy.toFixed(1)}) rotate(${held ? -14 : 0}) scale(${(0.42 * pop).toFixed(3)})`);
+        const gp = 1 + 0.06 * Math.sin(t * 22);
+        crumbGlow.g.setAttribute("transform", `translate(${cx.toFixed(1)} ${(cy - 4).toFixed(1)}) scale(${(gp * pop).toFixed(3)})`);
+
+        /* a outra formiga vai embora girando em direção ao sol */
+        const f = flyT(t);
+        const fx = 1560 + (PX - 1560) * f;
+        const fy = 1000 + (PY - 1000) * f + Math.sin(f * 3.14) * -70;
+        const fs = 0.92 * Math.pow(1 - f, 1.1) + 0.03;
+        const vis = t < PING + 0.016;
+        flyerBehind.setAttribute("opacity", vis ? 1 : 0);
+        const pF = {
+          x: fx, y: fy, s: fs, flip: -1, rot: -30 + f * 980, gaster: w(12, 30, 0), head: w(14, 26, 1), mand: 1.1 + w(0.1, 44, 0),
+          brow: -18, lid: 0.05, look: [w(1, 50, 0), w(1, 57, 1)],
+          a1: -90 + w(16, 40, 0), a2: -150 + w(30, 52, 1), a1f: -120 + w(16, 37, 2), a2f: -170 + w(30, 47, 3), rimX: 5, rimY: -5,
+        };
+        const off = [[150, 110], [40, 160], [-110, 140], [180, 80], [80, 140], [-80, 120]];
+        pF.feet = off.map((o, i) => flyer.point(pF, o[0] + w(46, 50 + i * 7, i), o[1] + w(38, 58 + i * 5, i * 2)));
+        flyer.pose(pF);
+
+        /* o "ping" lá longe */
+        const a = t - PING;
+        if (a >= 0 && a < 0.26) {
+          const q = a / 0.26;
+          const px = PX;
+          const py = PY;
+          const k = q < 0.26 ? gsap.parseEase("back.out(2.2)")(q / 0.26) : 1 - gsap.parseEase("power2.in")((q - 0.26) / 0.74);
+          pingG.setAttribute("opacity", 1);
+          pingG.setAttribute("transform", `translate(${px} ${py}) rotate(${(a * 180).toFixed(1)})`);
+          pingS.setAttribute("transform", `scale(${(k * 0.85).toFixed(3)})`);
+          pingBack.setAttribute("transform", `scale(${(k * 0.85).toFixed(3)})`);
+          pingS2.setAttribute("transform", `rotate(45) scale(${(k * 0.85).toFixed(3)})`);
+          pingBloom.setAttribute("transform", `scale(${(k * 1.2).toFixed(3)})`);
+          pingRing.setAttribute("r", (14 + q * 170).toFixed(1));
+          pingRing.setAttribute("stroke-width", (8 * (1 - q)).toFixed(2));
+          pingRing.setAttribute("opacity", (1 - q).toFixed(3));
+          fleck.forEach((F) => {
+            const d = F.v * (1 - Math.pow(1 - q, 2));
+            F.n.setAttribute("opacity", (1 - q).toFixed(3));
+            F.n.setAttribute("transform", `translate(${(px + Math.cos(F.a) * d).toFixed(1)} ${(py + Math.sin(F.a) * d).toFixed(1)}) rotate(${((F.a * 180) / Math.PI).toFixed(1)})`);
+          });
+        } else {
+          pingG.setAttribute("opacity", 0);
+          fleck.forEach((F) => F.n.setAttribute("opacity", 0));
+        }
+
+        motes.forEach((M) => {
+          M.n.setAttribute("cx", (M.x + 16 * Math.sin(t * 4 + M.p)).toFixed(1));
+          M.n.setAttribute("cy", (M.y + M.v * t).toFixed(1));
+        });
+      }
+
+      const clock = { t: 0 };
+      const tl = gsap.timeline({ paused: true });
+      tl.to(clock, { t: 1, duration: 1, ease: "none", onUpdate: () => render(clock.t) }, 0);
+      render(0);
+      window.__timelines["s4"] = tl;
+    })();
+  </script>
+</template>

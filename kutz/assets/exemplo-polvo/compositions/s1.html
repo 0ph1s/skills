@@ -1,0 +1,174 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #0f0337; }
+    #s1-bg, #s1-fg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #s1-bg { z-index: 1; }
+    #s1-fg { z-index: 3; }
+    #s1-halo {
+      position: absolute; z-index: 2; left: 300px; top: 90px; width: 1320px; height: 380px; opacity: 0;
+      background: radial-gradient(closest-side, rgba(10, 1, 56, .92) 0%, rgba(10, 1, 56, .72) 45%, rgba(10, 1, 56, 0) 100%);
+    }
+    #s1-txt {
+      position: absolute; z-index: 2; left: 0; width: 1920px; top: 200px; text-align: center;
+      font-family: Montserrat; font-weight: 700; font-size: 128px; line-height: 160px; color: #fff; letter-spacing: -0.01em;
+    }
+    #s1-txt span { display: inline-block; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="s1" data-width="1920" data-height="1080">
+    <svg id="s1-bg" viewBox="0 0 1920 1080" data-layout-ignore><defs></defs></svg>
+    <div id="s1-halo" data-layout-ignore></div>
+    <div id="s1-txt" class="clip" data-start="0" data-duration="1.2" data-track-index="2"><span id="s1-w1">1</span> <span id="s1-w2">PÉROLA</span></div>
+    <svg id="s1-fg" viewBox="0 0 1920 1080" data-layout-ignore><defs></defs></svg>
+  </div>
+  <script>
+    (function () {
+      const { el, lin, rad, lane, bush, ticks, blade, glow, stars, leaf, rng, star4, scallops } = Art;
+      const { makeOctopus, makeClam, pearl, coral, bubbles, fish, jelly } = Polvo;
+      const bg = document.getElementById("s1-bg");
+      const fg = document.getElementById("s1-fg");
+      const DUR = 1.2;
+
+      /* abismo: índigo profundo, clareando em azul elétrico perto da luz que desce */
+      el("rect", { width: 1920, height: 1080, fill: lin(bg, "s1a", 0, 0, 0, 860, [[0, "#090125"], [0.35, "#170854"], [0.72, "#2c1aa6"], [1, "#2a7be0"]]) }, bg);
+      const farL = el("g", {}, bg);
+      const midL = el("g", {}, bg);
+      const nearL = el("g", {}, bg);
+
+      /* feixes de luz vindos de cima */
+      [[240, 180], [820, 120], [1320, 150], [1700, 90]].forEach((f, i) => {
+        el("path", { d: `M ${f[0]} -40 L ${f[0] + f[1]} -40 L ${f[0] + f[1] * 2.3 - 200} 1000 L ${f[0] - f[1] * 0.9 - 200} 1000 Z`, fill: lin(bg, "s1f" + i, 0, 0, 0, 900, [[0, "#7df0ff", 0.26], [1, "#7df0ff", 0]]) }, farL);
+      });
+      stars(farL, 80, [0, 0, 1920, 700], ["#7df0ff", "#c9a8ff", "#2be0c0", "#ffffff"], 4);
+      bush(farL, -60, 1980, 640, 110, "#22108f", 5);
+      [[140, 700, 620, 70, 34], [420, 700, 480, -50, 26], [1120, 700, 520, 56, 26], [1640, 700, 700, -80, 36]].forEach((b) => blade(farL, b[0], b[1], b[2], b[3], b[4], "#2a15a8", "#5a9cff", "#3a2fe0"));
+      bush(farL, -60, 1980, 690, 80, "#1a0a78", 7);
+
+      /* meio: coral, pedras e degraus de tom */
+      bush(midL, -60, 760, 770, 70, "#2f0f96", 9);
+      bush(midL, 1000, 1980, 780, 62, "#2f0f96", 13);
+      coral(midL, 300, 800, 90, -90, 4, "#c9186a", 21, "#ff9acb");
+      coral(midL, 130, 810, 70, -100, 3, "#9a2ed1", 22, "#e9a6ff");
+      coral(midL, 980, 810, 74, -85, 3, "#2be0c0", 23, "#baffef");
+      coral(midL, 1120, 800, 60, -96, 3, "#ff7a2e", 24, "#ffd28a");
+      bush(midL, -60, 560, 810, 50, "#5a12a8", 15);
+
+      /* chão de areia roxa com borda de luz */
+      const groundY = 860;
+      const hill = "M -40 836 C 300 800, 620 824, 960 812 C 1300 800, 1640 824, 1960 836 L 1960 1120 L -40 1120 Z";
+      el("path", { d: hill, fill: rad(bg, "s1r", 1360, 800, 840, [[0, "#c8fbff"], [0.3, "#7df0ff"], [0.7, "#5a3fe0"], [1, "#3f1596"]]), transform: "translate(0,-7)" }, nearL);
+      el("path", { d: hill, fill: lin(bg, "s1g", 0, 800, 0, 1080, [[0, "#3a1aa8"], [0.5, "#1f0a78"], [1, "#0b0238"]]) }, nearL);
+      el("ellipse", { cx: 1380, cy: 860, rx: 720, ry: 90, fill: rad(bg, "s1p", 1380, 860, 720, [[0, "#7df0ff", 0.7], [0.5, "#ff9cf0", 0.28], [1, "#ff9cf0", 0]]), style: "mix-blend-mode:screen" }, nearL);
+      ticks(nearL, 90, [20, 860, 1900, 1070], { color: "#5a3fe0", len: 14, width: 5, angle: -6, opacity: 0.75 }, 31);
+      ticks(nearL, 34, [900, 830, 1900, 890], { color: "#c8fbff", len: 9, width: 3.6, angle: -3, opacity: 0.8 }, 32);
+      const R0 = rng(33);
+      for (let i = 0; i < 14; i++) {
+        const x = 60 + R0() * 1800;
+        const y = 880 + R0() * 170;
+        const r = 7 + R0() * 16;
+        el("ellipse", { cx: x, cy: y + r * 0.5, rx: r * 1.5, ry: r * 0.4, fill: "#090230" }, nearL);
+        el("ellipse", { cx: x, cy: y, rx: r * 1.1, ry: r * 0.8, fill: "#4a2cc0" }, nearL);
+        el("ellipse", { cx: x + r * 0.2, cy: y - r * 0.28, rx: r * 0.45, ry: r * 0.2, fill: "#a8d8ff" }, nearL);
+      }
+
+      /* cardume e água-viva passam na frente do texto */
+      const vivos = el("g", {}, fg);
+      const cardume = fish(vivos, 14, 240, 300, 340, ["#7df0ff", "#ffe45c", "#ff9cf0"], 5);
+      const agua = jelly(vivos, fg, "s1j", 1500, 240, 0.8, "#ff9cf0");
+
+      /* atores */
+      const atores = el("g", {}, fg);
+      el("ellipse", { cx: 1500, cy: 876, rx: 390, ry: 34, fill: "#07022e" }, atores);
+      el("ellipse", { cx: 560, cy: 906, rx: 230, ry: 26, fill: "#07022e" }, atores);
+      const cpP = el("clipPath", { id: "s1-cp" }, fg.querySelector("defs"));
+      el("rect", { x: 0, y: 0, width: 1920, height: 926 }, cpP);
+      const gPolvo = el("g", { "clip-path": "url(#s1-cp)" }, atores);
+      const polvo = makeOctopus(gPolvo, fg, "s1-p");
+      /* pedra que esconde o polvo */
+      const pedra = el("g", {}, atores);
+      const ped = "M 300 930 C 300 800, 390 730, 520 722 C 660 712, 780 790, 790 930 Z";
+      el("path", { d: ped, fill: "#8ab0ff", transform: "translate(5,-6)" }, pedra);
+      el("path", { d: ped, fill: lin(fg, "s1pd", 500, 720, 560, 930, [[0, "#4a2cc0"], [0.5, "#2a15a8"], [1, "#12065e"]]) }, pedra);
+      el("path", { d: "M 400 760 L 480 830 L 430 930 M 620 736 L 580 830 L 660 930", stroke: "#12065e", "stroke-width": 8, fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round", opacity: 0.8 }, pedra);
+      ticks(pedra, 26, [340, 780, 760, 920], { color: "#6a58f0", len: 11, width: 4, angle: -40, opacity: 0.8 }, 41);
+      el("rect", { x: 440, y: 744, width: 80, height: 12, rx: 6, fill: "#a8d8ff", opacity: 0.8 }, pedra);
+      /* limo na pedra */
+      for (let a = -3; a <= 3; a++) leaf(pedra, 345, 870, 56, 10, -90 + a * 22, "#2be0c0", "#0e8f88");
+
+      const concha = makeClam(atores, fg, "s1-c");
+      const per = pearl(concha.slot, fg, "s1-pe", 58);
+      per.g.setAttribute("transform", "translate(-280 -38)");
+      const glint = el("g", { opacity: 0 }, fg);
+      star4(glint, 0, 0, 90, "#fff");
+      star4(glint, 0, 0, 44, "#7df0ff");
+
+      /* moldura */
+      const fore = el("g", { style: "filter:blur(6px)" }, fg);
+      bush(fore, -220, 300, 1110, 130, "#090230", 51);
+      bush(fore, 1620, 2120, 1110, 140, "#06012a", 53);
+      leaf(fore, -30, 1080, 480, 100, -58, "#110356", "#2a0e9a", "#5a9cff");
+      leaf(fore, 1960, 300, 420, 90, 140, "#090230", "#1a0a78");
+      coral(fore, 70, 1090, 130, -80, 3, "#1a0660", 61);
+
+      /* pistas */
+      const yP = lane([[0, 1040], [0.42, 1040], [0.66, 742, "back.out(1.6)"], [0.86, 750], [1.02, 716, "back.out(2.5)"]]);
+      const xP = lane([[0, 540], [1.2, 556]]);
+      const rotP = lane([[0, 0], [0.42, 0], [0.66, 8], [1.2, 12]]);
+      const lidP = lane([[0, 0.5], [0.72, 0.5], [0.76, 1.3], [0.8, 0.5], [0.98, 0.42], [1.04, -0.15, "back.out(2)"]]);
+      const syP = lane([[0.66, 1], [0.94, 0.9, "power2.in"], [1.04, 1.1, "back.out(2)"]]);
+      const open = lane([[0, 16], [0.34, 34, "back.out(1.4)"], [1.2, 38]]);
+      const g1 = lane([[0.56, 0], [0.64, 1, "back.out(2)"], [0.82, 0, "power2.in"]]);
+      const zoom = lane([[0, 1], [1.2, 1.07, "power1.inOut"]]);
+
+      function render(t) {
+        const c = zoom(t);
+        const dx = -18 * t;
+        const place = (g, k, cy) => g.setAttribute("transform", `translate(${(960 + dx * k).toFixed(2)} ${cy}) scale(${(1 + (c - 1) * k).toFixed(4)}) translate(-960 ${-cy})`);
+        place(farL, 0.25, 620);
+        place(midL, 0.55, 760);
+        place(nearL, 1, 860);
+        place(atores, 1, 860);
+        place(vivos, 1.2, 400);
+        place(fore, 1.9, 900);
+        cardume.render(t, 780);
+        agua.render(t, 1490 - 60 * t, 250 - 40 * t);
+
+        /* concha respira */
+        const o = open(t) + 1.1 * Math.sin(t * 6);
+        concha.pose({ x: 1810, y: 824, s: 1.22, open: o, brow: 0, lid: 0.32 });
+        const pulse = 1 + 0.05 * Math.sin(t * 12);
+        per.gl.g.setAttribute("transform", `scale(${pulse.toFixed(3)})`);
+        const gv = g1(t);
+        const gp = concha.point({ x: 1810, y: 824, s: 1.22 }, -300, -74);
+        glint.setAttribute("opacity", gv > 0.01 ? 1 : 0);
+        glint.setAttribute("transform", `translate(${gp[0].toFixed(1)} ${gp[1].toFixed(1)}) rotate(${(t * 140).toFixed(1)}) scale(${gv.toFixed(3)})`);
+
+        /* polvo espiando: só cabeça e dois braços sobre a pedra */
+        const w = (a, f, p) => a * Math.sin(t * f + p);
+        const p = {
+          x: xP(t), y: yP(t), s: 0.82, sy: syP(t), sx: 2 - syP(t), rot: rotP(t),
+          lid: lidP(t), brow: t > 0.98 ? -10 : 4, look: [0.95, -0.05], boca: t > 1 ? 0.9 : 0.1,
+          arms: [
+            { ang: 110, len: 120, curl: 40, wave: 10, phase: t * 6 },
+            { ang: 96, len: 120, curl: -20, wave: 10, phase: t * 7 },
+            { ang: 84, len: 120, curl: 20, wave: 10, phase: t * 6.5 },
+            { ang: 70, len: 120, curl: -40, wave: 10, phase: t * 7.5 },
+            { ang: 130, len: 110, curl: 30, wave: 8, phase: t * 7 },
+            { ang: 100, len: 100, curl: 10, wave: 8, phase: t * 8 },
+            { ang: 70, len: 170, target: [776 + w(6, 9, 0), 758 + w(4, 11, 1)], pull: lane([[0.5, 0], [0.7, 1, "back.out(1.5)"]])(t), wave: 8, phase: t * 8, curl: -60 },
+            { ang: 46, len: 190, target: [790 + w(8, 7, 2), 800 + w(4, 10, 2)], pull: lane([[0.6, 0], [0.8, 1, "back.out(1.5)"]])(t), wave: 8, phase: t * 6, curl: -40 },
+          ],
+        };
+        polvo.pose(p);
+      }
+
+      const clock = { t: 0 };
+      const tl = gsap.timeline({ paused: true });
+      tl.to("#s1-halo", { opacity: 1, duration: 0.1, ease: "power2.out" }, 0.08);
+      tl.fromTo("#s1-w1", { opacity: 0, scale: 1.25, filter: "blur(8px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.13, ease: "power4.out" }, 0.1);
+      tl.fromTo("#s1-w2", { opacity: 0, scale: 1.08, filter: "blur(8px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.15, ease: "power4.out" }, 0.17);
+      tl.to(clock, { t: DUR, duration: DUR, ease: "none", onUpdate: () => render(clock.t) }, 0);
+      render(0);
+      window.__timelines["s1"] = tl;
+    })();
+  </script>
+</template>

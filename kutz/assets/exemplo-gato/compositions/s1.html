@@ -1,0 +1,144 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #090434; }
+    #s1-bg, #s1-fg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #s1-bg { z-index: 1; }
+    /* camada de luz: o screen fica na própria tag, para enxergar fundo e texto */
+    #s1-lz { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 3; mix-blend-mode: screen; }
+    #s1-fg { z-index: 4; }
+    /* mancha atrás do texto: use o tom escuro do próprio fundo, não preto */
+    #s1-halo {
+      position: absolute; z-index: 2; left: 460px; top: 130px; width: 1320px; height: 380px; opacity: 0;
+      background: radial-gradient(closest-side, rgba(9, 4, 52, .92) 0%, rgba(9, 4, 52, .72) 45%, rgba(9, 4, 52, 0) 100%);
+    }
+    #s1-txt {
+      position: absolute; z-index: 2; left: 320px; width: 1600px; top: 240px; text-align: center;
+      font-family: Montserrat; font-weight: 700; font-size: 128px; line-height: 160px; color: #fff; letter-spacing: -0.01em;
+    }
+    #s1-txt span { display: inline-block; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="s1" data-width="1920" data-height="1080">
+    <!-- de trás para a frente: mundo, texto, atores e moldura. O ator passa NA FRENTE do texto. -->
+    <svg id="s1-bg" viewBox="0 0 1920 1080" data-layout-ignore><defs></defs></svg>
+    <div id="s1-halo" data-layout-ignore></div>
+    <div id="s1-txt" class="clip" data-start="0" data-duration="1.2" data-track-index="2"><span id="s1-w1">1</span> <span id="s1-w2">ESTRELA</span></div>
+    <svg id="s1-lz" viewBox="0 0 1920 1080" data-layout-ignore><defs></defs></svg>
+    <svg id="s1-fg" viewBox="0 0 1920 1080" data-layout-ignore><defs></defs></svg>
+  </div>
+  <script>
+    (function () {
+      const { el, lin, rad, lane, bush, ticks, stars, leaf, pill, rng } = Art;
+      const { makeCat, makeStar, telhas, cidade } = Filme;
+      const bg = document.getElementById("s1-bg");
+      const fg = document.getElementById("s1-fg");
+      const lz = document.getElementById("s1-lz");
+      const DUR = 1.2;
+      const ID = "s1"; /* prefixo de gradientes e recortes: precisa ser único no filme inteiro */
+
+      /* 1. FUNDO: noite violeta */
+      el("rect", { width: 1920, height: 1080, fill: lin(bg, ID + "a", 0, 0, 0, 860, [[0, "#090434"], [0.4, "#170e4f"], [0.72, "#3e1a91"], [1, "#8a3fc0"]]) }, bg);
+      const farL = el("g", {}, bg);
+      const midL = el("g", {}, bg);
+      const nearL = el("g", {}, bg);
+      stars(farL, 130, [0, 0, 1920, 620], ["#734fa3", "#39d6ff", "#bb94ce", "#2be0c0"], 3);
+      bush(farL, -60, 1980, 790, 120, "#2c1579", 5);
+      cidade(farL, 800, 0.32, "#281869", "#3e3788", "#ffc14d", 7, 230);
+
+      /* 2. MEIO: prédios mais perto, chaminé e copa de árvore em degraus */
+      cidade(midL, 850, 0.4, "#1d1060", "#5c1a91", "#ffb02e", 21, 150);
+      bush(midL, 1240, 1980, 830, 74, "#3a1296", 9);
+      bush(midL, 1420, 1980, 852, 58, "#5c1a91", 13);
+      /* chaminé */
+      const ch = el("g", {}, midL);
+      el("rect", { x: 1486, y: 462, width: 186, height: 420, rx: 10, fill: "#bb94ce", transform: "translate(5,-4)" }, ch);
+      el("rect", { x: 1486, y: 462, width: 186, height: 420, rx: 10, fill: lin(bg, ID + "ch", 1486, 0, 1672, 0, [[0, "#3e1f9c"], [0.7, "#2a1272"], [1, "#170e4f"]]) }, ch);
+      el("rect", { x: 1466, y: 436, width: 226, height: 50, rx: 14, fill: "#734fa3" }, ch);
+      el("rect", { x: 1466, y: 462, width: 226, height: 24, rx: 12, fill: "#3e1f9c" }, ch);
+      const RB = rng(4);
+      for (let l = 0; l < 10; l++) for (let c = 0; c < 3; c++) if (RB() < 0.72) pill(ch, 1520 + c * 58 + (l % 2) * 26, 520 + l * 36, 44, 18, 0, l % 3 ? "#5c1a91" : "#734fa3", 0.7);
+      ticks(ch, 26, [1494, 500, 1660, 860], { color: "#170e4f", len: 8, width: 3.2, opacity: 0.7, angle: 0 }, 9);
+
+      /* 3. CHÃO: telhado, com a cumeeira iluminada por cima */
+      telhas(nearL, -40, 1960, 852, 1120, 62, ["#5a1fa8", "#451687", "#2f0f6e", "#1d0a54", "#120640"], "#9a6ae0", 15);
+      el("rect", { x: -40, y: 816, width: 2000, height: 54, rx: 26, fill: "#d0a0ff", transform: "translate(0,-6)" }, nearL);
+      el("rect", { x: -40, y: 816, width: 2000, height: 54, rx: 26, fill: lin(bg, ID + "g", 0, 816, 0, 870, [[0, "#7a3fd0"], [0.5, "#451687"], [1, "#1d0a54"]]) }, nearL);
+      ticks(nearL, 60, [0, 826, 1920, 860], { color: "#c9a8ff", len: 11, width: 3.4, opacity: 0.5, angle: 0 }, 19);
+      /* poça de luz que a estrela arrasta pela cumeeira */
+      const poca = el("circle", { r: 460, fill: rad(bg, ID + "p", 0, 0, 460, [[0, "#ffb02e", 0.8], [0.5, "#ff3f9a", 0.35], [1, "#ff3f9a", 0]]), opacity: 0, style: "mix-blend-mode:screen" }, nearL);
+
+      /* 4. ATOR: a estrela passa na frente do texto; o gato fica à esquerda, sem cobrir o número */
+      const ator = el("g", {}, fg);
+      const gato = makeCat(ator, fg, ID + "cat");
+      const estrela = makeStar(fg, fg, ID + "st", 40, { len: 620, seed: 8, luz: lz });
+
+      /* 5. MOLDURA: galhos e folhas quase pretos, desfocados */
+      const fore = el("g", { style: "filter:blur(6px)" }, fg);
+      bush(fore, -200, 300, 1120, 130, "#07022c", 51);
+      bush(fore, 1650, 2120, 1120, 150, "#050122", 53);
+      leaf(fore, -20, 1090, 500, 110, -58, "#0d0345", "#2a0e9a");
+      leaf(fore, 1940, 1040, 500, 120, -130, "#070132", "#1a0a78");
+      leaf(fore, -30, 150, 430, 90, 26, "#07022c", "#1a0a78");
+      leaf(fore, 60, -30, 420, 86, 50, "#0a0238", "#1a0a78");
+
+      /* 6. PISTAS: toda pose é função pura de t. [tempo, valor, ease da chegada] */
+      const zoom = lane([[0, 1], [DUR, 1.06, "power1.inOut"]]);
+      const ST0 = 0.16;
+      const STV = 2120; /* px por segundo */
+      const orelha = lane([[0, -0.2], [0.34, -0.2], [0.42, 0.9, "back.out(3)"], [DUR, 0.7]]);
+      const cabeca = lane([[0, 12], [0.36, 12], [0.5, -34, "back.out(2)"], [0.82, -20], [1.04, -2, "power2.inOut"]]);
+      const palpebra = lane([[0, 0.72], [0.36, 0.72], [0.44, 0.1, "back.out(2)"], [0.8, 0.1], [0.92, -0.32, "back.out(3)"]]);
+      const olharX = lane([[0, 0.3], [0.34, 0.3], [0.44, -0.6], [0.72, 0.5, "none"], [1.0, 1, "power1.out"]]);
+      const olharY = lane([[0, 0.1], [0.34, 0.1], [0.44, -0.9], [0.8, -0.6], [1.04, -0.15]]);
+      const cresce = lane([[0, 1], [0.84, 1], [0.94, 1.06, "back.out(3)"], [DUR, 1.05]]);
+      const corpoGira = lane([[0, -54], [0.36, -54], [0.5, -60, "back.out(2)"], [0.84, -58], [1.1, -48, "power2.in"]]);
+
+      const RIDGE = 824;
+      const CX = 410;
+      const S = 1.16;
+
+      function render(t) {
+        const c = zoom(t);
+        const place = (g, k, cy) => g.setAttribute("transform", `translate(960 ${cy}) scale(${(1 + (c - 1) * k).toFixed(4)}) translate(-960 ${-cy})`);
+        place(farL, 0.25, 620);
+        place(midL, 0.55, 700);
+        place(nearL, 1, 824);
+        place(ator, 1, 824);
+        place(fore, 1.9, 900);
+
+        const sx = -80 + (t - ST0) * STV;
+        const sy = 30 + (t - ST0) * 390;
+        estrela.render(sx, sy, Math.atan2(390, STV) * 57.3, 1 + 0.5 * Math.min(1, Math.max(0, t - ST0)), t, Math.min(1, (t - ST0 + 0.08) * 4));
+        estrela.visivel(t < ST0 ? 0 : 1);
+        poca.setAttribute("transform", `translate(${sx.toFixed(1)} 836) scale(1 0.14)`);
+        poca.setAttribute("opacity", t < ST0 ? 0 : (0.8 + 0.2 * Math.sin(t * 19)).toFixed(3));
+
+        /* sentado: o corpo inclina e o peito leva a cabeça; respiração lenta, orelha com tique */
+        const resp = Math.sin(t * 5.4);
+        const rot = corpoGira(t);
+        const r = (rot * Math.PI) / 180;
+        /* altura calculada pela rotação: a base do corpo fica sempre na cumeeira */
+        const baseY = -(-140 * Math.sin(r) + 56 * Math.cos(r)) * S;
+        const p = {
+          x: CX, y: RIDGE + baseY, s: S, rot, sx: 1 + 0.008 * resp, sy: 1 - 0.008 * resp,
+          head: cabeca(t) - rot, hs: 1.02 * cresce(t), ear: orelha(t) + 0.05 * Math.sin(t * 31),
+          look: [olharX(t), olharY(t)], lid: palpebra(t), lidL: palpebra(t) + 0.03, brow: -6,
+          tail: { ang: 170, len: 330, curl: 150, wave: 24, phase: t * 6.4 },
+          feet: [[CX + 112, RIDGE + 4], [CX + 62, RIDGE + 8], [CX + 170, RIDGE - 2], [CX + 12, RIDGE + 2]],
+          dobras: [1, -1, 1, -1], pernas: [108, 112],
+          ground: RIDGE + 14, shadow: CX + 40, shadowW: 240, shadowOp: 0.6, shadowCor: "#120640",
+        };
+        gato.pose(p);
+      }
+
+      /* 7. RELÓGIO: uma tween linear chama render(t). Texto continua em tweens normais. */
+      const clock = { t: 0 };
+      const tl = gsap.timeline({ paused: true });
+      tl.to("#s1-halo", { opacity: 1, duration: 0.1, ease: "power2.out" }, 0.08);
+      tl.fromTo("#s1-w1", { opacity: 0, scale: 1.25, filter: "blur(8px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.13, ease: "power4.out" }, 0.1);
+      tl.fromTo("#s1-w2", { opacity: 0, scale: 1.08, filter: "blur(8px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.15, ease: "power4.out" }, 0.17);
+      tl.to(clock, { t: DUR, duration: DUR, ease: "none", onUpdate: () => render(clock.t) }, 0);
+      render(0);
+      window.__timelines["s1"] = tl;
+    })();
+  </script>
+</template>

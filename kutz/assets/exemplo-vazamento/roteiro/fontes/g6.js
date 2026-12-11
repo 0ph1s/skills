@@ -1,0 +1,30 @@
+/* eu errei, tudo bem: a voz virou um bichinho de colo, solda e pingo */
+const W = c.mundo("penumbra", { seed: 7 });
+c.camera({ cy: 640, cx: 760, z: [[284.82, 1.04], [286.6, 1.2, "power2.inOut"], [288.9, 1.2], [289.66, 1.34, "power2.in"]] });
+const CH = W.chao;
+const luz = luzSolucao(c, 760, -140, 284.82, { forca: 0.6 });
+const mon = P.monstro(c.ator, c.fg, c.id + "-mo", { c1: "#2a2f8c", c2: "#4a55d8", rim: "#c8f7ff", anel: "#7df0ff" });
+c.pop(P.balao(c.ator, "EU ERREI", { size: 48, cor: "#fff4c2" }), 1040, 300, { em: 284.82, ate: 285.6, s: 1 });
+c.pop(P.balao(c.ator, "TUDO BEM", { size: 48, cor: "#fff4c2" }), 1040, 300, { em: 285.62, ate: 286.34, s: 1 });
+c.pop(P.balao(c.ator, "DA PRÓXIMA VEZ...", { size: 44, cor: "#fff4c2" }), 1080, 300, { em: 286.34, ate: 288.7, s: 1 });
+const g = c.heroi();
+const h = humor([[284.82, "falando"], [285.5, "sorriso"], [286.34, "orgulho"], [288, "feliz"]]);
+const S = 1.14;
+const X = 720;
+const y0 = CH - 256 * S;
+const fa = el("g", {}, c.ator);
+star4(fa, 0, 0, 90, "#ff8a12");
+star4(fa, 0, 0, 58, "#fffbe0");
+const fx0 = X + 122 * S;
+const fy0 = y0 + 40 * S;
+c.trilha(fa, { x: fx0, y: fy0, r: (T) => T * 160, s: lane([[286.34, 0], [286.64, 1.1, "back.out(3)"], [287.2, 0, "power2.in"]]), o: (T) => (T >= 286.34 && T < 287.2 ? 1 : 0) });
+c.gota(fx0, fy0, CH + 18, 288.42, { s: 1.7 });
+const cob = cobre(c, fx0, CH + 10, 288.93, 289.66);
+return (T) => {
+  luz(T);
+  const sm = 0.46;
+  mon.setAttribute("transform", `translate(1230 ${(CH - 150 * sm - 10 - Math.abs(Math.sin(T * 5)) * 14).toFixed(1)}) scale(${sm})`);
+  mon.set(T, [-1, -0.2], 0.05, -14);
+  g.pose({ T, x: X, y: y0, s: S, chao: CH, ...h(T), mao: GESTO.quadril, look: [0.9, 0.2] });
+  cob(T);
+};

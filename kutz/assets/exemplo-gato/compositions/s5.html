@@ -1,0 +1,189 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #c2298f; }
+    #s5-bg, #s5-fg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #s5-bg { z-index: 1; }
+    #s5-fg { z-index: 3; }
+    #s5-halo {
+      position: absolute; z-index: 2; left: 300px; top: 20px; width: 1320px; height: 500px; opacity: 0;
+      background: radial-gradient(closest-side, rgba(58, 4, 88, .94) 0%, rgba(58, 4, 88, .74) 50%, rgba(58, 4, 88, 0) 100%);
+    }
+    #s5-txt {
+      position: absolute; z-index: 2; left: 0; width: 1920px; top: 120px; text-align: center;
+      font-family: Montserrat; font-weight: 700; font-size: 128px; line-height: 160px; color: #fff; letter-spacing: -0.01em;
+    }
+    #s5-txt span { display: inline-block; opacity: 0; }
+    #s5-flash { position: absolute; z-index: 6; inset: 0; background: #fff; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="s5" data-width="1920" data-height="1080">
+    <!-- de trás para a frente: mundo, texto, atores e moldura. O ator passa NA FRENTE do texto. -->
+    <svg id="s5-bg" viewBox="0 0 1920 1080" data-layout-ignore><defs></defs></svg>
+    <div id="s5-halo" data-layout-ignore></div>
+    <div id="s5-txt" class="clip" data-start="0" data-duration="1.1" data-track-index="2"><span id="s5-w1">6</span> <span id="s5-w2">VIDAS</span></div>
+    <svg id="s5-fg" viewBox="0 0 1920 1080" data-layout-ignore><defs></defs></svg>
+    <div id="s5-flash" data-layout-ignore></div>
+  </div>
+  <script>
+    (function () {
+      const { el, lin, rad, lane, bush, ticks, stars, leaf, pill, star4, coral, rng, impacts, shake } = Art;
+      const { makeCat, makeHearts, makeGhost, makePuffs } = Filme;
+      const bg = document.getElementById("s5-bg");
+      const fg = document.getElementById("s5-fg");
+      const DUR = 1.1;
+      const ID = "s5";
+      const IMPACTO = 0.02;
+      const CH = 884;
+
+      /* 1. FUNDO: pétala magenta, parede de beco e um fiapo de céu */
+      el("rect", { width: 1920, height: 1080, fill: lin(bg, ID + "a", 0, 0, 0, 900, [[0, "#ad2088"], [0.6, "#d044a8"], [1, "#e860b8"]]) }, bg);
+      const farL = el("g", {}, bg);
+      const midL = el("g", {}, bg);
+      const nearL = el("g", {}, bg);
+      const RB = rng(8);
+      for (let l = 0; l < 19; l++) for (let c = 0; c < 15; c++) if (RB() < 0.5) pill(farL, -40 + c * 146 + (l % 2) * 73, 24 + l * 48, 118, 34, 0, l % 3 ? "#ad2088" : "#c2298f", 0.85);
+      ticks(farL, 90, [0, 0, 1920, 860], { color: "#7a0f8c", len: 11, width: 4, opacity: 0.5, angle: 0 }, 4);
+      /* céu entre os prédios: é lá em cima que a estrela continua */
+      const ceu = el("g", {}, farL);
+      el("path", { d: "M 1590 -20 L 1940 -20 L 1940 470 C 1820 450, 1700 430, 1640 400 C 1610 300, 1610 140, 1590 -20 Z", fill: "#ff8ad0", transform: "translate(-7,3)" }, ceu);
+      el("path", { d: "M 1590 -20 L 1940 -20 L 1940 470 C 1820 450, 1700 430, 1640 400 C 1610 300, 1610 140, 1590 -20 Z", fill: lin(bg, ID + "ce", 0, 0, 0, 470, [[0, "#090434"], [1, "#3e1a91"]]) }, ceu);
+      stars(ceu, 26, [1650, 0, 1920, 380], ["#bb94ce", "#39d6ff", "#ffffff"], 13);
+
+      /* 2. MEIO: latas e sacos em degraus */
+      bush(midL, 1250, 1980, 860, 96, "#7a0f8c", 9);
+      bush(midL, -60, 420, 856, 84, "#7a0f8c", 13);
+      bush(midL, -60, 240, 880, 66, "#5a0a7c", 15);
+      const lata = el("g", { transform: "translate(1490 884)" }, midL);
+      el("path", { d: "M -92 -250 L 92 -250 L 74 0 L -74 0 Z", fill: "#ffd3f1", transform: "translate(6,-5)" }, lata);
+      el("path", { d: "M -92 -250 L 92 -250 L 74 0 L -74 0 Z", fill: lin(bg, ID + "lt", -92, 0, 92, 0, [[0, "#6b34d0"], [0.5, "#451687"], [1, "#2a0a5e"]]) }, lata);
+      [-52, -14, 26, 62].forEach((x) => el("path", { d: `M ${x} -232 L ${x * 0.82} -14`, stroke: "#2a0a5e", "stroke-width": 11, "stroke-linecap": "round" }, lata));
+      el("rect", { x: -104, y: -264, width: 208, height: 26, rx: 13, fill: "#8a55e8" }, lata);
+      pill(lata, -54, -190, 70, 10, 86, "#c9a8ff", 0.8);
+
+      /* 3. CHÃO: borda de luz, marquinhas, rachaduras nascendo do impacto */
+      const CHAO = `M -60 ${CH - 20} C 400 ${CH - 34}, 1400 ${CH - 34}, 1980 ${CH - 16} L 1980 1120 L -60 1120 Z`;
+      el("path", { d: CHAO, fill: "#ff7ac8", transform: "translate(0,-8)" }, nearL);
+      el("path", { d: CHAO, fill: lin(bg, ID + "g", 0, CH - 30, 0, 1080, [[0, "#7a0f8c"], [0.45, "#3a0458"], [1, "#1c0238"]]) }, nearL);
+      ticks(nearL, 90, [0, CH, 1920, 1070], { color: "#a32ab0", len: 15, width: 5, opacity: 0.6, angle: -4 }, 21);
+      const racha = el("g", {}, nearL);
+      [[880, CH + 16, 230, 12, 22], [860, CH + 14, 240, 170, 23], [880, CH + 20, 150, 62, 24], [850, CH + 20, 150, 118, 25]].forEach((c) => coral(racha, c[0], c[1], c[2] * 0.42, c[3], 3, "#14022e", c[4]));
+
+      /* 4. ATOR */
+      const estrelinha = el("g", { opacity: 0 }, bg);
+      star4(estrelinha, 0, 0, 60, "#ffe04a");
+      star4(estrelinha, 0, 0, 34, "#fff");
+
+      const hits = [IMPACTO];
+      const boom = impacts(fg, hits, [[880, CH - 10]], { cores: ["#ff5a1f", "#ffe04a", "#fff"], n: 40, seed: 3 });
+      const coracoes = makeHearts(fg, fg, ID + "h", 7, 960, 340, 76, 0.66);
+      const puffs = makePuffs(fg, 16, ["#ff9ad6", "#e860b8", "#ffd3f1"], 31);
+      const tampa = el("g", {}, fg);
+      el("ellipse", { rx: 112, ry: 24, fill: "#ffd3f1", transform: "translate(0,-5)" }, tampa);
+      el("ellipse", { rx: 112, ry: 24, fill: "#6b34d0" }, tampa);
+      el("ellipse", { rx: 84, ry: 15, fill: "#451687" }, tampa);
+      el("rect", { x: -26, y: -19, width: 52, height: 12, rx: 6, fill: "#c9a8ff" }, tampa);
+      const ator = el("g", {}, fg);
+      const gato = makeCat(ator, fg, ID + "cat");
+      const fantasma = makeGhost(fg, fg, ID + "gh");
+      const orbita = [0, 1, 2].map((i) => star4(fg, 0, 0, 25 - i * 3, i === 1 ? "#ffe04a" : "#fff7bd"));
+
+      /* 5. MOLDURA */
+      const fore = el("g", { style: "filter:blur(7px)" }, fg);
+      bush(fore, -220, 330, 1120, 150, "#1c0238", 41);
+      bush(fore, 1600, 2150, 1120, 160, "#14012a", 43);
+      leaf(fore, -20, 330, 420, 90, 24, "#3a0458", "#7a0f8c");
+      leaf(fore, -30, 1050, 460, 100, -56, "#2a0340", "#5a0a7c");
+
+      /* 6. PISTAS */
+      const zoom = lane([[0, 1.09], [0.2, 1, "power3.out"], [DUR, 1.03, "power1.inOut"]]);
+      /* panqueca: bate fundo e volta um pouco, em mola */
+      const sy = lane([[0, 0.26], [0.14, 0.44, "back.out(3)"], [0.26, 0.36], [0.4, 0.42, "power1.inOut"], [DUR, 0.42]]);
+      const sx = lane([[0, 1.6], [0.14, 1.34, "back.out(3)"], [0.26, 1.42], [0.4, 1.36, "power1.inOut"], [DUR, 1.36]]);
+      const quebra = lane([[0, 0], [0.2, 0], [0.3, 1, "back.out(2)"]]);
+      const queda = lane([[0, 0], [0.3, 0], [0.74, 330, "power2.in"]]);
+      const queOp = lane([[0, 1], [0.6, 1], [0.76, 0]]);
+      const gx = lane([[0, 1000], [0.3, 1040], [DUR, 1370]]);
+      const gy = lane([[0, 850], [0.2, 850], [DUR, 210, "power1.out"]]);
+      const gOp = lane([[0, 0], [0.2, 0], [0.32, 0.94, "power2.out"]]);
+      const gS = lane([[0, 0.3], [0.2, 0.3], [0.42, 1.02, "back.out(2)"]]);
+      const tx = lane([[0, 1180], [0.5, 1500, "power1.out"], [0.72, 1560, "power2.out"]]);
+      const ty = lane([[0, CH - 30], [0.22, 560, "power2.out"], [0.5, CH + 34, "power2.in"], [0.62, 800, "power2.out"], [0.74, CH + 34, "power2.in"]]);
+      /* o olho de perto abre, irritado, e procura a própria alma */
+      const ABRE = 0.76;
+      const palp = lane([[0, 0.9], [ABRE, 0.9], [ABRE + 0.08, 0.5, "back.out(2)"]]);
+      const brow = lane([[0, 0], [ABRE, 0], [ABRE + 0.1, 20, "back.out(3)"]]);
+
+      function render(t) {
+        const c = zoom(t);
+        const k = shake(hits, [46], t);
+        const place = (g, f, cy) => g.setAttribute("transform", `translate(${(960 + k.x * f).toFixed(2)} ${(cy + k.y * f).toFixed(2)}) scale(${(1 + (c - 1) * f).toFixed(4)}) translate(-960 ${-cy})`);
+        place(farL, 0.25, 620);
+        place(midL, 0.55, 800);
+        place(nearL, 1, CH);
+        place(ator, 1, CH);
+        place(fore, 1.9, 900);
+
+        boom.render(t);
+        puffs.render(t, IMPACTO, 880, CH, 760);
+        racha.setAttribute("opacity", t >= IMPACTO ? 1 : 0);
+
+        for (let i = 0; i < 6; i++) coracoes.set(i, 1 + 0.05 * Math.exp(-t * 7) * Math.sin(t * 40 + i), 0, 0);
+        coracoes.set(6, 1, quebra(t), queda(t), queOp(t));
+
+        const a = (t * 10) % 360;
+        tampa.setAttribute("transform", `translate(${tx(t).toFixed(1)} ${ty(t).toFixed(1)}) rotate(${(t < 0.72 ? -24 + 620 * t : 22 + 5 * Math.exp(-(t - 0.72) * 6) * Math.sin(t * 40)).toFixed(1)})`);
+
+        /* panqueca: o corpo achatado, a cabeça menos, senão some o rosto */
+        const SY = sy(t);
+        const SX = sx(t);
+        const S = 1.24;
+        const y0 = CH - 72 * S * SY + 8;
+        const x0 = 760;
+        const res = Math.sin(t * 8) * 0.012;
+        const umOlho = t > ABRE;
+        const p = {
+          x: x0, y: y0, s: S, rot: 0, sx: SX, sy: SY + res,
+          hs: 1, hsy: 1.75, hsx: 0.86, neckX: 22, neckY: 40, head: 7 + 2 * Math.sin(t * 7), ear: -1.1,
+          look: [0.7, -0.95], lid: palp(t), lidL: 0.9, brow: brow(t), boca: umOlho ? 0.05 : 0.34,
+          tonto: true, umOlho, giro: t * 720,
+          tail: { ang: -86, len: 240, curl: 120 * Math.min(1, t * 2.4), wave: 12, phase: t * 8 },
+          dobras: [1, -1, -1, 1], pernas: [96, 100],
+          feet: [[x0 + 310, CH + 22], [x0 - 300, CH + 20], [x0 + 420, CH + 2], [x0 - 180, CH]],
+          ground: CH + 18, shadow: x0 + 40, shadowW: 340, shadowOp: 0.8, shadowCor: "#14022e",
+        };
+        gato.pose(p);
+
+        /* o fantasma sobe e encosta a asa no S: a palavra fica legível até o fim */
+        const op = gOp(t);
+        fantasma.render(gx(t) + 16 * Math.sin(t * 7), gy(t), 6 * Math.sin(t * 6), gS(t), op, Math.sin(t * 34));
+
+        const h = gato.headPoint(p, 30, -30);
+        orbita.forEach((O, i) => {
+          const an = t * 9 + (i * 6.283) / 3;
+          const on = t > 0.12 ? 1 : 0;
+          O.setAttribute("opacity", on);
+          O.setAttribute("transform", `translate(${(h[0] + Math.cos(an) * 140).toFixed(1)} ${(h[1] - 50 + Math.sin(an) * 30).toFixed(1)}) rotate(${(t * 240 + i * 60).toFixed(1)}) scale(${(0.8 + 0.3 * Math.sin(an)).toFixed(2)})`);
+        });
+
+        /* lá em cima a estrela pisca: nem viu */
+        const pg = t - 0.84;
+        if (pg >= 0 && pg < 0.24) {
+          const q = pg / 0.24;
+          estrelinha.setAttribute("opacity", 1);
+          estrelinha.setAttribute("transform", `translate(1780 150) rotate(${(pg * 200).toFixed(1)}) scale(${(q < 0.3 ? q / 0.3 : 1 - ((q - 0.3) / 0.7) * 0.75).toFixed(3)})`);
+        } else estrelinha.setAttribute("opacity", 0);
+      }
+
+      /* 7. RELÓGIO */
+      const clock = { t: 0 };
+      const tl = gsap.timeline({ paused: true });
+      /* flash: 1 quadro branco, decai em 3 */
+      tl.fromTo("#s5-flash", { opacity: 1 }, { opacity: 0, duration: 0.1, ease: "power2.out" }, 0.034);
+      tl.to("#s5-halo", { opacity: 1, duration: 0.08, ease: "power2.out" }, 0);
+      tl.fromTo("#s5-w1", { opacity: 0, scale: 1.3, filter: "blur(8px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.12, ease: "power4.out" }, IMPACTO);
+      tl.fromTo("#s5-w2", { opacity: 0, scale: 1.1, filter: "blur(8px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.14, ease: "power4.out" }, IMPACTO + 0.05);
+      tl.to(clock, { t: DUR, duration: DUR, ease: "none", onUpdate: () => render(clock.t) }, 0);
+      render(0);
+      window.__timelines["s5"] = tl;
+    })();
+  </script>
+</template>

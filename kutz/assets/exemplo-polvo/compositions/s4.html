@@ -1,0 +1,207 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #0c7666; }
+    #s4-art { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+  </style>
+  <div id="root" data-composition-id="s4" data-width="1920" data-height="1080">
+    <svg id="s4-art" viewBox="0 0 1920 1080" data-layout-ignore><defs></defs></svg>
+  </div>
+  <script>
+    (function () {
+      const { el, lin, rad, lane, bush, ticks, blade, rng, leaf, star4, pill } = Art;
+      const { makeOctopus, makeClam, pearl, coral, bubbles, fish } = Polvo;
+      const svg = document.getElementById("s4-art");
+      const DUR = 1.4;
+      const SUN = [1180, 40];
+
+      /* água rasa ao meio-dia: ouro lá em cima, turquesa no meio, azul profundo embaixo */
+      const ceu = el("g", {}, svg);
+      el("rect", { x: -60, y: -60, width: 2040, height: 1200, fill: lin(svg, "s4a", 0, -40, 0, 1080, [[0, "#fff7c4"], [0.16, "#ffe04a"], [0.34, "#7fd46b"], [0.58, "#12a89a"], [0.84, "#0a5a8a"], [1, "#0b1a60"]]) }, ceu);
+      const raios = el("g", { transform: `translate(${SUN[0]} ${SUN[1]})` }, ceu);
+      for (let i = 0; i < 14; i++) {
+        const a = 0.3 + (i / 13) * 2.55;
+        const w = 0.05 + (i % 3) * 0.018;
+        el("path", { d: `M 0 0 L ${Math.cos(a - w) * 1500} ${Math.sin(a - w) * 1500} L ${Math.cos(a + w) * 1500} ${Math.sin(a + w) * 1500} Z`, fill: lin(svg, "s4r" + i, 0, 0, 0, 1100, [[0, "#fffbc4", 0.55], [1, "#fffbc4", 0]]) }, raios);
+      }
+      /* sol visto de dentro d'água */
+      const sol = el("g", { transform: `translate(${SUN[0]} ${SUN[1]})` }, ceu);
+      el("circle", { r: 420, fill: rad(svg, "s4s", 0, 0, 420, [[0, "#fff", 0.95], [0.5, "#fff36b", 0.45], [1, "#fff36b", 0]]) }, sol);
+      el("circle", { r: 200, fill: "#ffd21f", opacity: 0.85 }, sol);
+      el("circle", { r: 150, fill: "#fff36b" }, sol);
+      el("circle", { r: 104, fill: "#fff" }, sol);
+      /* ondinhas da superfície */
+      ticks(ceu, 60, [0, 10, 1920, 170], { color: "#fffbc4", len: 34, width: 7, angle: 0, opacity: 0.8 }, 3);
+      ticks(ceu, 30, [0, 150, 1920, 330], { color: "#fff36b", len: 18, width: 5, angle: 0, opacity: 0.55 }, 4);
+
+      /* recife em degraus */
+      const longe = el("g", {}, svg);
+      bush(longe, -60, 1980, 790, 100, "#0d8f8a", 5);
+      [[110, 860, 760, 60, 40], [420, 860, 560, -46, 28], [1540, 860, 640, 60, 34], [1820, 860, 840, -80, 44]].forEach((b) => blade(longe, b[0], b[1], b[2], b[3], b[4], "#0a6a78", "#d8ff6b", "#12a89a"));
+      const meio = el("g", {}, svg);
+      bush(meio, -60, 820, 860, 80, "#0a6a78", 7);
+      bush(meio, 1100, 1980, 870, 80, "#0a6a78", 9);
+      coral(meio, 220, 880, 90, -90, 4, "#ff7a2e", 11, "#ffd28a");
+      coral(meio, 1500, 890, 96, -84, 4, "#ff4fb0", 12, "#ffd3f1");
+      coral(meio, 720, 900, 62, -96, 3, "#ffd21f", 13, "#fff7c4");
+      bush(meio, -60, 540, 930, 62, "#0b4a78", 15);
+      bush(meio, 1300, 1980, 930, 62, "#0b4a78", 17);
+      const perto = el("g", {}, svg);
+      bush(perto, -60, 1980, 1020, 90, "#0b2a60", 19);
+      ticks(perto, 50, [0, 1000, 1920, 1078], { color: "#2a7be0", len: 12, width: 4.5, angle: -6, opacity: 0.7 }, 23);
+      /* a concha lá embaixo, ainda brava */
+      const longeConcha = el("g", {}, svg);
+      const concha = makeClam(longeConcha, svg, "s4-c");
+
+      const cardume = fish(svg, 18, 1580, 520, 300, ["#ffe45c", "#ff9cf0", "#fff"], 9);
+      const bolTras = bubbles(svg, 16, [0, 0, 1920, 1120], 5);
+
+      /* rastro de bolhas do polvo */
+      const rastro = el("g", {}, svg);
+      const RB = rng(19);
+      const trail = [];
+      for (let i = 0; i < 26; i++) {
+        const g = el("g", {}, rastro);
+        const r = 5 + RB() * 17;
+        el("circle", { r, fill: "#d6fbff", opacity: 0.45 }, g);
+        el("path", { d: `M ${-r * 0.6} ${r * 0.1} A ${r * 0.65} ${r * 0.65} 0 0 1 ${-r * 0.05} ${-r * 0.6}`, fill: "none", stroke: "#fff", "stroke-width": Math.max(2, r * 0.22), "stroke-linecap": "round" }, g);
+        trail.push({ g, tt: i * 0.045, dx: (RB() - 0.5) * 120, v: 60 + RB() * 110 });
+      }
+
+      const luz = Art.glow(svg, svg, "s4-luz", 0, 0, 74, { bloom: "#ffffff", rings: [[3.2, "#fffbc4", 0.2], [2.3, "#ffffff", 0.24], [1.6, "#ffffff", 0.28]], core: 0 });
+      luz.core.setAttribute("r", 0);
+      const polvo = makeOctopus(svg, svg, "s4-p");
+      /* os braços da frente fazem o colo; a pérola fica por cima, à vista */
+      const abraco = el("g", {}, svg);
+      const armA = Polvo.arm(abraco, { color: Polvo.POLVO.front, under: Polvo.POLVO.frontUnder, hi: Polvo.POLVO.hi, sucker: Polvo.POLVO.sucker, suckerIn: Polvo.POLVO.suckerIn, rim: Polvo.POLVO.rim });
+      const armB = Polvo.arm(abraco, { color: Polvo.POLVO.front, under: Polvo.POLVO.frontUnder, hi: Polvo.POLVO.hi, sucker: Polvo.POLVO.sucker, suckerIn: Polvo.POLVO.suckerIn, rim: Polvo.POLVO.rim });
+
+      const per = pearl(svg, svg, "s4-pe", 74);
+      per.gl.g.setAttribute("opacity", 0);
+      const pingG = el("g", { opacity: 0 }, svg);
+      const pingAnel = el("circle", { fill: "none", stroke: "#ff4fb0", "stroke-width": 7 }, pingG);
+      const pingFundo = star4(pingG, 0, 0, 130, "#ff4fb0");
+      const pingCentro = star4(pingG, 0, 0, 86, "#fff");
+
+      const fore = el("g", { style: "filter:blur(7px)" }, svg);
+      bush(fore, -220, 300, 1120, 150, "#071f4a", 41);
+      bush(fore, 1640, 2150, 1120, 160, "#05153c", 43);
+      leaf(fore, -30, 1080, 520, 110, -54, "#0a2a5e", "#0c7666", "#d8ff6b");
+      leaf(fore, 1970, 1060, 520, 120, -132, "#05153c", "#0a4a60", "#d8ff6b");
+
+      /* tinta recolhendo: as mesmas bolhas planas da cena anterior se abrem do centro para as bordas */
+      const tinta = el("g", {}, svg);
+      const RI = rng(91);
+      const nuvem = [];
+      ["#2a15a8", "#150a70", "#08023a"].forEach((cor, camada) => {
+        const g = el("g", { fill: cor }, tinta);
+        for (let gx = -1; gx <= 11; gx++) {
+          for (let gy = -1; gy <= 6; gy++) {
+            const x = gx * 192 + RI() * 110;
+            const y = gy * 192 + RI() * 110;
+            nuvem.push({ n: el("circle", { cx: x, cy: y, r: 0 }, g), d: Math.hypot(x - 880, (y - 560) * 1.3), r: 200 + RI() * 70, camada });
+          }
+        }
+      });
+
+      const lift = lane([[0, 0], [0.5, 0.74, "power2.out"], [0.62, 0.72], [0.84, 1, "back.out(1.6)"]]);
+      const pulsa = (t) => (t < 0.92 ? Math.sin(t * 15) : 0.3 * Math.exp(-(t - 0.92) * 6) * Math.sin(t * 15));
+      const felizL = lane([[0, 0], [0.84, 0], [0.86, 1]]);
+      const hug = lane([[0, 0.25], [0.7, 0.25], [0.86, 1, "back.out(1.7)"]]);
+      const PING = 0.98;
+      const zoom = lane([[0, 1.1], [1.4, 1, "power2.out"]]);
+      const openC = lane([[0, 3], [0.5, 3], [0.62, 22, "back.out(2)"], [0.74, 3, "power3.in"], [0.92, 3], [1.02, 22, "back.out(2)"], [1.12, 3, "power3.in"]]);
+
+      function render(t) {
+        const z = zoom(t);
+        const place = (g, k, cy) => g.setAttribute("transform", `translate(960 ${cy}) scale(${(1 + (z - 1) * k).toFixed(4)}) translate(-960 ${-cy})`);
+        place(ceu, 0.2, 300);
+        place(longe, 0.4, 800);
+        place(meio, 0.7, 860);
+        place(perto, 1, 1000);
+        place(longeConcha, 0.7, 860);
+        place(fore, 1.9, 900);
+        raios.setAttribute("transform", `translate(${SUN[0]} ${SUN[1]}) rotate(${(t * 3).toFixed(2)})`);
+        sol.setAttribute("transform", `translate(${SUN[0]} ${SUN[1]}) scale(${(1 + 0.02 * Math.sin(t * 15)).toFixed(4)})`);
+        cardume.render(t, -120);
+        bolTras.render(t, 0.9);
+
+        concha.pose({ x: 1480, y: 974, s: 0.42, open: openC(t), brow: -26, lid: 0.4 });
+
+        /* subida */
+        const u = lift(t);
+        const x = 700 + 240 * u;
+        const y = 1120 - 620 * u;
+        const P = pulsa(t);
+        const S = 1.02;
+        const w = (a, f, ph) => a * Math.sin(t * f + ph);
+        const leq = t > 0.92;
+        /* braços: fechando o guarda-chuva na propulsão, arrastando para baixo */
+        const abre = 1 + P * 0.5;
+        const armsTras = [
+          { ang: 90 + 62 * abre, len: 380, curl: -30 * abre, wave: 22, phase: t * 8 },
+          { ang: 90 + 28 * abre, len: 420, curl: 18, wave: 22, phase: t * 8.8 },
+          { ang: 90 - 28 * abre, len: 420, curl: -18, wave: 22, phase: t * 9.6 },
+          { ang: 90 - 62 * abre, len: 380, curl: 30 * abre, wave: 22, phase: t * 8.4 },
+        ];
+        const armsFrente = [
+          { ang: 90 + 44 * abre, len: 360, curl: -24 * abre, wave: 24, phase: t * 9 },
+          { ang: 90 + 12 * abre, len: 390, curl: 12, wave: 24, phase: t * 7.8 },
+          { ang: 90 - 12 * abre, len: 390, curl: -12, wave: 24, phase: t * 8.2 },
+          { ang: 90 - 44 * abre, len: 360, curl: 24 * abre, wave: 24, phase: t * 9.4 },
+        ];
+        const p = {
+          x, y, s: S, sx: 1 + P * 0.1, sy: 1 - P * 0.1, rot: 14 * (1 - u) + w(2, 5, 1),
+          lid: 0.1, brow: -10, look: [0.5, 0.75], boca: 1, feliz: felizL(t), arms: armsTras.concat(armsFrente),
+        };
+        polvo.pose(p);
+
+        /* pérola no colo */
+        const peito = polvo.point(p, 8, 54);
+        const py = peito[1] + 62;
+        per.g.setAttribute("transform", `translate(${peito[0].toFixed(1)} ${py.toFixed(1)}) scale(${(1 + (t > 0.86 ? 0.14 * Math.exp(-(t - 0.86) * 9) : 0)).toFixed(3)})`);
+        luz.g.setAttribute("transform", `translate(${peito[0].toFixed(1)} ${py.toFixed(1)}) scale(${(1 + 0.06 * Math.sin(t * 19)).toFixed(3)})`);
+        const h = hug(t);
+        const rA = polvo.point(p, -70, 20);
+        const rB = polvo.point(p, 74, 20);
+        armA.set(rA, { ang: 125 - 30 * h, len: 170 + 70 * h, curl: -150 * h, wave: 4, phase: t * 5, w: 25 * S, side: 1 });
+        armB.set(rB, { ang: 55 + 30 * h, len: 170 + 70 * h, curl: 150 * h, wave: 4, phase: t * 5, w: 25 * S, side: -1 });
+
+        trail.forEach((B) => {
+          const a = t - B.tt;
+          if (a < 0) { B.g.setAttribute("opacity", 0); return; }
+          const uu = lift(B.tt);
+          B.g.setAttribute("opacity", 1);
+          B.g.setAttribute("transform", `translate(${(700 + 240 * uu + B.dx + 10 * Math.sin(t * 6 + B.tt * 9)).toFixed(1)} ${(1120 - 620 * uu + 120 - B.v * a).toFixed(1)})`);
+        });
+
+        /* estrelinha da pérola: núcleo branco com borda saturada, para não sumir no ouro */
+        const a = t - PING;
+        if (a >= 0 && a < 0.3) {
+          const q = a / 0.3;
+          const k = q < 0.24 ? gsap.parseEase("back.out(2.2)")(q / 0.24) : 1 - gsap.parseEase("power2.in")((q - 0.24) / 0.76);
+          const px = peito[0] + 150;
+          const pyy = py + 10;
+          pingG.setAttribute("opacity", 1);
+          pingG.setAttribute("transform", `translate(${px.toFixed(1)} ${pyy.toFixed(1)}) rotate(${(a * 150).toFixed(1)})`);
+          pingFundo.setAttribute("transform", `scale(${(k * 0.62).toFixed(3)})`);
+          pingCentro.setAttribute("transform", `scale(${(k * 0.62).toFixed(3)})`);
+          pingAnel.setAttribute("r", (20 + q * 130).toFixed(1));
+          pingAnel.setAttribute("stroke-width", (9 * (1 - q)).toFixed(2));
+          pingAnel.setAttribute("opacity", (1 - q).toFixed(3));
+        } else pingG.setAttribute("opacity", 0);
+
+        /* tinta abre em 0,42 s, de dentro para fora */
+        nuvem.forEach((N) => {
+          const q = Math.max(0, Math.min(1, (t + 0.12 - N.camada * 0.01 - N.d / 3400) / 0.13));
+          N.n.setAttribute("r", (N.r * (1 - q * q)).toFixed(1));
+        });
+      }
+
+      const clock = { t: 0 };
+      const tl = gsap.timeline({ paused: true });
+      tl.to(clock, { t: DUR, duration: DUR, ease: "none", onUpdate: () => render(clock.t) }, 0);
+      render(0);
+      window.__timelines["s4"] = tl;
+    })();
+  </script>
+</template>
